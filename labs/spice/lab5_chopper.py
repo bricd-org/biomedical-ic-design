@@ -23,6 +23,7 @@ import os
 import sys
 
 import numpy as np
+from scipy.integrate import trapezoid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -167,7 +168,7 @@ def analyse(tag):
     vn_out = np.sqrt(np.sum(psd[band]) * (f[1] - f[0]))
     # low-pass the output (brick wall at 200 Hz) for the residual offset
     resid = np.mean(y)
-    i_avg = np.trapz(ie, t) / (t[-1] - t[0])      # time-weighted: ngspice steps cluster at the edges
+    i_avg = trapezoid(ie, t) / (t[-1] - t[0])      # time-weighted: ngspice steps cluster at the edges
     return dict(gain=gain, ripple=ripple, vn=vn_out / gain, offset=resid, dsl=np.mean(vd), i_avg=i_avg,
                 f=f, psd=psd)
 

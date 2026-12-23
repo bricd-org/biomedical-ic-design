@@ -17,6 +17,7 @@ Only NumPy and SciPy are needed.
 import os
 
 import numpy as np
+from scipy.integrate import trapezoid
 from scipy import signal as sps
 
 # ---------------------------------------------------------------------------- constants
@@ -185,7 +186,7 @@ def thermal_noise_rms(kind, f1, f2, T=T_BODY, n=4000, **override):
     """RMS thermal noise (V) of one electrode, integrating 4kT Re{Z} from f1 to f2 (Hz)."""
     f = np.logspace(np.log10(f1), np.log10(f2), n)
     s = 4 * K_B * T * np.real(z_electrode(f, kind, **override))
-    return np.sqrt(np.trapz(s, f))
+    return np.sqrt(trapezoid(s, f))
 
 
 def divider_loss(z_source, z_in):

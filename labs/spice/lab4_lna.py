@@ -20,6 +20,7 @@ import os
 import sys
 
 import numpy as np
+from scipy.integrate import trapezoid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -150,8 +151,8 @@ def main():
         fl, fh = band.min(), band.max()
         a_lin = 10 ** (am / 20)
         sel = (fn >= 0.5) & (fn <= 100)
-        v_eeg = np.sqrt(np.trapz(on[sel] ** 2, fn[sel])) / a_lin
-        v_tot = np.sqrt(np.trapz(on ** 2, fn)) / a_lin          # all of the output noise, referred to the input
+        v_eeg = np.sqrt(trapezoid(on[sel] ** 2, fn[sel])) / a_lin
+        v_tot = np.sqrt(trapezoid(on ** 2, fn)) / a_lin          # all of the output noise, referred to the input
         itot = b                                                # OTA supply current = tail current
         nef = v_tot * np.sqrt(2 * itot / (np.pi * UT * 4 * K_B * T * fh))
         th = (fn > 2e3) & (fn < 5e3)

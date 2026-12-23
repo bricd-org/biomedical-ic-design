@@ -16,6 +16,7 @@ import os
 import sys
 
 import numpy as np
+from scipy.integrate import trapezoid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -69,7 +70,7 @@ def main():
     say("1. NTFs: max |NTF| and in-band noise power gain at OSR 128")
     for k, (b, a) in ntfs.items():
         h = biosig.ntf_response(b, a, f)
-        g = np.trapz(biosig.ntf_response(b, a, fb) ** 2, fb) / 0.5
+        g = trapezoid(biosig.ntf_response(b, a, fb) ** 2, fb) / 0.5
         say(f"   {k:>27}: max {h.max():5.2f}, in-band {10*np.log10(g):7.1f} dB")
 
     # 2. SQNR versus OSR: formula and 1-bit simulation

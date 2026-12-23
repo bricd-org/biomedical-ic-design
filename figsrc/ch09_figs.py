@@ -5,6 +5,7 @@ import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "labs", "python"))
 from bricdstyle import *
 import biosig as bs
+from scipy.integrate import trapezoid
 
 K_NMOS = 1.58e-10        # V^2 um^2
 FLOOR = 18.5e-9          # one NMOS at 1 uA
@@ -29,7 +30,7 @@ def chopped_psd(f, wl, fch, kmax=99):
 
 def inband(fch, wl):
     f = np.linspace(F1, F2, 400)
-    return np.sqrt(np.trapz(chopped_psd(f, wl, fch), f))
+    return np.sqrt(trapezoid(chopped_psd(f, wl, fch), f))
 
 
 def fig_spectra():

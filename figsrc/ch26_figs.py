@@ -19,6 +19,7 @@ import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "labs", "python"))
 from bricdstyle import *
 import biosig as bs
+from scipy.integrate import trapezoid
 from scipy import signal as sps
 
 CH, G = 8, 5
@@ -384,7 +385,7 @@ def numbers():
         b, a = sps.butter(2, [300, 7000], btype="band", fs=fs)
         f, h = sps.freqz(b, a, worN=2 ** 16, fs=fs)
         S = np.abs(h) ** 4                                    # filtfilt
-        nu0 = np.sqrt(np.trapz(f ** 2 * S, f) / np.trapz(S, f))
+        nu0 = np.sqrt(trapezoid(f ** 2 * S, f) / trapezoid(S, f))
         ks = (4.0, 4.5, 5.0); n = np.zeros(3); T = 0.0
         for sd in range(120):
             _, xn, _ = spike_rec(0.0, 10.0, seed=2000 + sd, fs=fs)
