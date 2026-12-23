@@ -5,12 +5,12 @@
 
 The circuit is the StrongARM latch of Figure 16.1 with a 4/1 um NMOS input pair (4 um^2), output
 inverters and an SR latch built from two NOR gates, and two modes: fast (no added capacitance) and low-noise, with
-342 fF added on the integration nodes P and Q (Worked Example 16.1). Supply 1.2 V, input common
+171 fF added on the integration nodes P and Q (Worked Example 16.1). Supply 1.2 V, input common
 mode 0.6 V, 10 MHz clock (reset while CLK is low; 50 MHz for the Monte Carlo ramps).
 
   1. delay from the clock edge to a full-swing decision, for inputs from 10 uV to 10 mV
   2. energy per decision from the supply charge, in both modes
-  3. input-referred noise from the integrated charge, sigma_v = 2 n U_T sqrt(q / Q_int)
+  3. input-referred noise from the integrated charge, sigma_v = sqrt(2) n U_T sqrt(q / Q_int)
      (ngspice cannot simulate device noise in a transient; Chapter 16's key equation does it)
   4. offset by Monte Carlo with the PDK's mismatch models (mos_tt_mismatch, mm_ok=1): the input
      ramps slowly through zero and the SR latch records where the decision flips
@@ -32,7 +32,7 @@ VDD, VCM, TCLK = 1.2, 0.6, 100e-9
 TMC = 20e-9            # faster clock for the Monte Carlo ramps (fast mode decides in < 1 ns)
 Q_E, K_B, T = 1.602177e-19, 1.380649e-23, 300.0
 UT, N_SLOPE = K_B * T / Q_E, 1.22
-C_LN = 342e-15
+C_LN = 171e-15
 
 
 def core(mm):
@@ -169,7 +169,7 @@ def main():
         e = res[m][2][2] * VDD
         line = f"Energy per decision, {m}: {e*1e12:.2f} pJ"
         if cl > 0:
-            sig = 2 * N_SLOPE * UT * np.sqrt(Q_E / (cl * 0.5))
+            sig = np.sqrt(2) * N_SLOPE * UT * np.sqrt(Q_E / (cl * 0.5))
             line += f"; noise from Q_int = {cl*1e15:.0f} fF x 0.5 V: sigma_v = {sig*1e6:.0f} µVrms (target 61)"
         print(line)
 

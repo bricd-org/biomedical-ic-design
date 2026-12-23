@@ -128,7 +128,7 @@ Forgetting that a switched-capacitor filter is itself a sampled system. Clocked 
 <div class="tbox tbox-tryit" markdown="1">
 <div class="tbox-title">Try it in Python</div>
 
-Using `biosig.butter_atten_db()` and `biosig.alias_freq()`, find the lowest filter order and highest corner that meet 30 dB at 1.5 kHz for the SAR at 2 kS/s; then repeat for spike mode at 25 kS/s with a 7 kHz band.
+Using `biosig.butter_atten_db()` and `biosig.alias_freq()`, find the lowest filter order and highest corner that meet 30 dB at 1.5 kHz for the SAR at 2 kS/s; then repeat for spike mode at 32 kS/s with a 7 kHz band.
 
 </div>
 

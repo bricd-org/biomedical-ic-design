@@ -34,6 +34,8 @@ Every SG13G2 number in this tutorial came from the same place: the IHP-Open-PDK 
 
 ## <span class="secnum">30.1</span>The tool set
 
+[Table 30.1](#tab-30-1) lists the tools in the order a block meets them.
+
 **Table 30.1. The open-source flow for an Open-BioAFE block.** All tools are in the IIC-OSIC-TOOLS container (the tutorial used the 2026.10 release).
 {: .tabcaption #tab-30-1 }
 
@@ -127,11 +129,11 @@ for a standard deviation estimated from $$N$$ runs, and for a failure rate $$p$$
 
 [Chapter 16]({% link chapters/16_comparators.md %}) predicts the offset of the comparator's 4/1 µm NMOS input pair from Pelgrom's law. `sg13_flow.py` measures it: 4000 runs of two diode-connected devices at 1 µA each, with the PDK's mismatch models ([Figure 30.1](#fig-30-1)c).
 
-- **The prediction.** The PDK draws each device's threshold shift with $$\sigma = 3.9\ \text{mV·µm}/\sqrt{WL}$$, 1.95 mV here. The difference of two is $$\sqrt2$$ wider, 2.76 mV. A diode-connected device turns a threshold shift into a gate-voltage shift of only $$g_\mathrm{m}/(g_\mathrm{m}+g_\mathrm{ds}) = 0.96$$ of it ($$g_\mathrm{m}/g_\mathrm{ds} = 23$$ at this point), so the pair should show 2.64 mV.
+- **The prediction.** The PDK draws each device's threshold shift with $$\sigma = 3.9\ \text{mV}\cdot\text{µm}/\sqrt{WL}$$, 1.95 mV here. The difference of two is $$\sqrt2$$ wider, 2.76 mV. A diode-connected device turns a threshold shift into a gate-voltage shift of only $$g_\mathrm{m}/(g_\mathrm{m}+g_\mathrm{ds}) = 0.96$$ of it ($$g_\mathrm{m}/g_\mathrm{ds} = 23$$ at this point), so the pair should show 2.64 mV.
 - **The simulation.** 2.60 mV, with 95 % confidence between 2.54 and 2.66 mV: the prediction holds. Nine of the 4000 offsets lie beyond 3σ, against 10.8 for a Gaussian.
 - **The misreading.** Taking 3.9 mV·µm as Pelgrom's pair coefficient predicts 1.95 mV. The running estimate leaves that prediction's 95 % band after 20 runs and never returns.
 
-This check found a mistake in an earlier draft of this tutorial, which used the PDK's per-device 3.9 mV·µm as the pair coefficient; [Chapters 5]({% link chapters/05_devices.md %}), [9]({% link chapters/09_chopper.md %}) and [16]({% link chapters/16_comparators.md %}) now use 5.5 mV·µm. It also puts the 40-run Monte Carlo of [Lab 7]({% link labs/lab07_comparator.md %}) in proportion: its 4.5 mV for the whole comparator means somewhere between 3.7 and 5.8 mV.
+This check found a mistake in an earlier draft of this tutorial, which used the PDK's per-device 3.9 mV·µm as the pair coefficient; [Chapters 5]({% link chapters/05_devices.md %}), [9]({% link chapters/09_chopper.md %}) and [16]({% link chapters/16_comparators.md %}) now use 5.5 mV·µm. It also puts the Monte Carlo of [Lab 7]({% link labs/lab07_comparator.md %}) in proportion: 29 of its 40 runs converged, so its 4.5 mV for the whole comparator means somewhere between 3.6 and 6.1 mV.
 
 </div>
 
@@ -182,7 +184,7 @@ Trusting a simulation because it converged. A converged result can still be wron
 <div class="tbox tbox-tryit" markdown="1">
 <div class="tbox-title">Labs for this chapter</div>
 
-[Lab 14]({% link labs/lab14_layout.md %}) lays out the comparator and the CDAC in KLayout, runs DRC, LVS and extraction with the JKU template, and compares post-layout with schematic simulation. Before it, run `labs/spice/sg13_char.py` and `labs/spice/sg13_lna.py` to check that your container reproduces the numbers of Chapters 5 and 8, and `labs/spice/sg13_flow.py` to reproduce [Figure 30.1](#fig-30-1). Then extend it: sweep $$g_\mathrm{min}$$ for the thin-oxide pseudo-resistor, rerun the corners at 1.08 and 1.32 V, or run the Monte Carlo on the PMOS pair and on a 100 µm² pair.
+[Lab 14]({% link labs/lab14_layout.md %}) draws a unit-capacitor array for the CDAC by script in KLayout and runs DRC and LVS on it. Laying out the comparator, extracting the parasitics and comparing post-layout with schematic simulation are its open-ended part. Before it, run `labs/spice/sg13_char.py` and `labs/spice/sg13_lna.py` to check that your container reproduces the numbers of Chapters 5 and 8, and `labs/spice/sg13_flow.py` to reproduce [Figure 30.1](#fig-30-1). Then extend it: sweep $$g_\mathrm{min}$$ for the thin-oxide pseudo-resistor, rerun the corners at 1.08 and 1.32 V, or run the Monte Carlo on the PMOS pair and on a 100 µm² pair.
 
 </div>
 

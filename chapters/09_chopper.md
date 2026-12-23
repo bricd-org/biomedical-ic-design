@@ -64,14 +64,16 @@ A 100 µm² pair has a corner of 4.6 kHz. Chopped at the same 4 kHz it gives 0.3
 
 <figure id="fig-9-2">
   <img src="{{ '/assets/figs/ch09_chop.svg' | relative_url }}" style="width:720px" alt="Noise spectrum of an input pair unchopped and chopped at 4 kHz, and the output of a chopper amplifier before and after low-pass filtering">
-  <figcaption><span class="capnum">Figure 9.2.</span> <strong>Chopping trades flicker noise in the band for ripple at the chopping frequency.</strong> (a) Input-referred noise of the SG13G2 NMOS pair (1000 µm² and 1 µA per device): unchopped, flicker noise dominates the EEG band (shaded); chopped at 4 kHz, the band is at the thermal floor and the flicker noise sits at f<sub>ch</sub> and its harmonics. (b) A 50 µV, 10 Hz input through a chopper amplifier of gain 100 whose input pair has 0.55 mV of offset: after the output chopper the offset is a ±55 mV square wave at 4 kHz (grey band); a second-order low-pass filter at 200 Hz reduces it to about 0.14 mV and leaves the 5 mV signal (blue) on the ideal output (dashed). Computed in <code>figsrc/ch09_figs.py</code>.</figcaption>
+  <figcaption><span class="capnum">Figure 9.2.</span> <strong>Chopping trades flicker noise in the band for ripple at the chopping frequency.</strong> (a) Input-referred noise of the SG13G2 NMOS pair (1000 µm² and 1 µA per device): unchopped, flicker noise dominates the EEG band (shaded); chopped at 4 kHz, the band is at the thermal floor and the flicker noise sits at f<sub>ch</sub> and its harmonics. (b) A 50 µV, 10 Hz input through a chopper amplifier whose gain is 100 for the signal and for its own offset, with 0.55 mV of offset in the input pair: after the output chopper the offset is a ±55 mV square wave at 4 kHz (grey band); a second-order low-pass filter at 200 Hz reduces it to about 0.14 mV and leaves the 5 mV signal (blue) on the ideal output (dashed). Computed in <code>figsrc/ch09_figs.py</code>.</figcaption>
 </figure>
 
 ## <span class="secnum">9.2</span>Residual offset and ripple
 
 Chopping does not make the offset vanish. It moves it, and it adds a small offset of its own.
 
-**Ripple.** The amplifier's offset, multiplied by the output chopper, becomes a square wave at $$f_\mathrm{ch}$$ whose amplitude is the offset times the gain. For a 100 µm² pair, $$\sigma(V_\mathrm{os}) = 5.5/\sqrt{100} = 0.55$$ mV ([Chapter 5]({% link chapters/05_devices.md %})), and at a gain of 100 the ripple is ±55 mV ([Figure 9.2](#fig-9-2)b). That is more than ten times the largest EEG at the output, and it eats a large part of the 1.2 V swing. A second-order low-pass filter at 200 Hz attenuates it by $$(4000/200)^2 = 400$$, to about 0.14 mV. Inside the amplifier, however, the ripple is still there, and its slewing and the following stage's linear range must cope with it.
+**Ripple.** The amplifier's offset, multiplied by the output chopper, becomes a square wave at $$f_\mathrm{ch}$$ whose amplitude is the offset times the gain the offset sees, which is the amplifier's gain at DC. For a 100 µm² pair, $$\sigma(V_\mathrm{os}) = 5.5/\sqrt{100} = 0.55$$ mV ([Chapter 5]({% link chapters/05_devices.md %})), and at a DC gain of 100 the ripple is ±55 mV ([Figure 9.2](#fig-9-2)b). That is almost twice the largest EEG at the output (300 µV, or 30 mV after the gain), and it takes swing away from the signal. A second-order low-pass filter at 200 Hz attenuates it by $$(4000/200)^2 = 400$$, to about 0.14 mV. Inside the amplifier, however, the ripple is still there, and its slewing and the following stage's linear range must cope with it.
+
+The gain at DC is a design choice. In the capacitively coupled amplifier of [Chapter 10]({% link chapters/10_dsl.md %}), the capacitors set the gain of 100 for the chopped signal at 4 kHz, but at DC only the 10 GΩ resistors across $$C_\mathrm{fb}$$ close the loop, and they give the offset a gain of about one. The ripple is then about as large as the offset itself: [Lab 5]({% link labs/lab05_chopper.md %}) measures 1.2 mV at 4 kHz for 1 mV of offset, the $$4/\pi$$ of a square wave's fundamental. The ±55 mV is what to expect from an amplifier that passes DC with its full gain.
 
 **Residual offset.** The input chopper's switches inject charge on every transition. If the two halves inject slightly different charges $$\Delta q$$, the mismatch flows through the source impedance $$R_\mathrm{s}$$ twice per period, and the average current $$2f_\mathrm{ch}\Delta q$$ produces a DC error:
 
@@ -89,9 +91,9 @@ The demo below puts the two sections together. It starts at Open-BioAFE's choice
 
 ## <span class="secnum">9.3</span>Ripple-reduction loops
 
-Filtering the ripple after the amplifier works, but it leaves the ripple inside it. A **ripple-reduction loop** removes the offset at its source. It senses the ripple at the amplifier output, before the output chopper has turned the signal back to baseband, where the ripple is a square wave at $$f_\mathrm{ch}$$ and the signal is still up-modulated. A third chopper demodulates the ripple to DC, an integrator accumulates it, and the result is fed back as a correction current into the amplifier's first stage until the ripple disappears. The loop's gain is high only at DC, so it nulls the static offset without touching the signal. The reference design of Yazicioglu et al. {% include cite.html keys="yazicioglu2007" %} combined a chopper, a ripple-reduction loop and a DC servo loop in a 60 µW ExG front-end with 60 nV/√Hz of input noise.
+Filtering the ripple after the amplifier works, but it leaves the ripple inside it. A **ripple-reduction loop** removes the offset at its source. It senses the ripple after the output chopper, where the offset has become a square wave at $$f_\mathrm{ch}$$ and the signal is back at baseband. A third chopper demodulates the ripple to DC and moves the signal up to $$f_\mathrm{ch}$$, an integrator accumulates the DC part, and the result is fed back as a correction current into the amplifier's first stage until the ripple disappears. The integrator's gain is high only near DC, so the loop nulls the static offset and hardly touches the signal. The reference design of Yazicioglu et al. {% include cite.html keys="yazicioglu2007" %}, a 60 µW ExG front-end with 60 nV/√Hz of input noise, took another route: an AC-coupled chopped amplifier, which blocks the electrode offset, followed by a filter that removes the chopping spikes.
 
-For Open-BioAFE, a ripple-reduction loop makes it possible to use small input devices (100 µm², 0.55 mV of offset) without ±55 mV of internal ripple. The alternative is larger input devices with less offset (1000 µm², 0.17 mV and ±17 mV of ripple) and a lower chopping frequency.
+An amplifier that passes DC with a gain of 100 needs such a loop if its input devices are small: 100 µm² means 0.55 mV of offset and ±55 mV of internal ripple. Larger input devices reduce the problem (1000 µm², 0.17 mV and ±17 mV) and allow a lower chopping frequency. Open-BioAFE uses the larger devices, and its feedback resistors keep the offset's gain near one, so the ripple is a fraction of a millivolt and the loop is a safeguard rather than a necessity.
 
 ## <span class="secnum">9.4</span>Auto-zero and correlated double sampling
 
@@ -129,14 +131,14 @@ Every choice of chopping frequency is therefore a three-way trade. Higher $$f_\m
 <div class="tbox tbox-insight" markdown="1">
 <div class="tbox-title">What this means for your design</div>
 
-Chop the first stage just above its flicker corner. With 1000 µm² input devices that is about 4 kHz, which brings the noise to within 5 % of the thermal floor. Expect three costs and plan for each: a ripple of the offset times the gain at $$f_\mathrm{ch}$$ (filter it or null it with a ripple-reduction loop), a residual offset of $$2f_\mathrm{ch}\Delta qR_\mathrm{s}$$ (small switches, dummies, matched layout), and an input impedance of $$1/(2f_\mathrm{ch}C_\mathrm{in})$$ (boost it, Chapter 10). Keep the chopper clock clean, non-overlapping and synchronous with the converter.
+Chop the first stage just above its flicker corner. With 1000 µm² input devices that is about 4 kHz, which brings the noise to within 5 % of the thermal floor. Expect three costs and plan for each: a ripple at $$f_\mathrm{ch}$$ of the offset times the amplifier's DC gain (keep that gain low, filter the ripple or null it with a ripple-reduction loop), a residual offset of $$2f_\mathrm{ch}\Delta qR_\mathrm{s}$$ (small switches, dummies, matched layout), and an input impedance of $$1/(2f_\mathrm{ch}C_\mathrm{in})$$ (boost it, Chapter 10). Keep the chopper clock clean, non-overlapping and synchronous with the converter.
 
 </div>
 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Open-BioAFE target</div>
 
-Chopping frequency 4 kHz, synchronous with the converter clock. Input pair 1000 µm² per device (for example $$W/L = 100/10$$ µm), 1 µA each: chopped noise 0.27 µVrms over 0.5–100 Hz before the capacitive noise gain, about 0.31 µVrms after it. Offset ripple ±17 mV (1σ) at the LNA output, removed by a ripple-reduction loop or the following low-pass filter. Input impedance 6.25 MΩ before boosting.
+Chopping frequency 4 kHz, synchronous with the converter clock. Input pair 1000 µm² per device (for example $$W/L = 100/10$$ µm), 1 µA each: chopped noise 0.27 µVrms over 0.5–100 Hz before the capacitive noise gain, about 0.31 µVrms after it. Offset ripple about ±0.2 mV (1σ) at the LNA output, because the feedback resistors of Chapter 10 hold the offset's gain near one (it would be ±17 mV at a DC gain of 100); removed by the following low-pass filter, with a ripple-reduction loop in reserve. Input impedance 6.25 MΩ before boosting.
 
 </div>
 
@@ -161,7 +163,7 @@ Simulating a chopper amplifier only with AC and noise analyses. Chopping is a ti
 
 - Two choppers pass the signal and move the amplifier's offset and $$1/f$$ noise to $$f_\mathrm{ch}$$; the baseband noise approaches the white floor when $$f_\mathrm{ch}$$ is above the flicker corner.
 - For the 1000 µm² SG13G2 pair (corner 460 Hz), chopping at 4 kHz cuts the EEG-band noise from 1.32 to 0.27 µVrms.
-- The offset becomes a ripple of offset × gain at $$f_\mathrm{ch}$$ (±55 mV for a 100 µm² pair at gain 100); a ripple-reduction loop nulls it at its source.
+- The offset becomes a ripple at $$f_\mathrm{ch}$$ of offset × DC gain (±55 mV for a 100 µm² pair at a DC gain of 100, but only about the offset itself when a feedback resistor holds the DC gain at one); a ripple-reduction loop nulls it at its source.
 - Charge-injection mismatch leaves $$2f_\mathrm{ch}\Delta qR_\mathrm{s}$$ of residual offset, 0.4–8 µV for 1 fC at 4 kHz.
 - Auto-zeroing folds wideband noise into the band; chopping does not.
 - A chopped CCIA's input impedance is $$1/(2f_\mathrm{ch}C_\mathrm{in})$$: 6.25 MΩ for 20 pF at 4 kHz, too low for dry electrodes without boosting.

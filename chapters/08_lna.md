@@ -49,7 +49,7 @@ $$
   <figcaption><span class="capnum">Figure 8.1.</span> <strong>The capacitive-feedback LNA.</strong> (a) The input capacitors \(C_1\) block the electrode offset; the gain is the ratio \(C_1/C_2\); the pseudo-resistors \(R_\mathrm{pr}\) across \(C_2\) set the DC level of the OTA's inputs (node X) and, with \(C_2\), the low corner; the OTA's transconductance and the load \(C_\mathrm{L}\) set the high corner. (b) A pseudo-resistor: two diode-connected PMOS transistors in series with a shared source and bulk, far below threshold for small voltages across them.</figcaption>
 </figure>
 
-The midband gain is a capacitor ratio. Below $$f_\mathrm{L}$$ the pseudo-resistor takes over from $$C_2$$ and the gain falls, which removes the electrode offset and slow drift. Above $$f_\mathrm{H}$$ the OTA, whose transconductance $$g_\mathrm{m}$$ drives the load $$C_\mathrm{L}$$ with a loop gain of $$1/A_\mathrm{M}$$, runs out of bandwidth. Harrison and Charles's original amplifier covered 0.025 Hz to 7.2 kHz with 2.2 µVrms of input noise from 80 µW {% include cite.html keys="harrison2003" %}.
+The midband gain is a capacitor ratio. Below $$f_\mathrm{L}$$ the pseudo-resistor takes over from $$C_2$$ and the gain falls, which removes the electrode offset and slow drift. Above $$f_\mathrm{H}$$ the OTA, whose transconductance $$g_\mathrm{m}$$ drives the load $$C_\mathrm{L}$$ with a feedback factor of about $$1/A_\mathrm{M}$$, runs out of bandwidth. Harrison and Charles's original amplifier covered 0.025 Hz to 7.2 kHz with 2.2 µVrms of input noise from 80 µW {% include cite.html keys="harrison2003" %}.
 
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example 8.1 · Gain and upper band edge in SG13G2</div>
@@ -82,7 +82,7 @@ The thin-oxide devices of SG13G2, with their low threshold, leak too much: a sin
 <div class="tbox tbox-pitfall" markdown="1">
 <div class="tbox-title">Common pitfall · The simulator's own resistor</div>
 
-ngspice adds a conductance $$g_\mathrm{min}$$, $$10^{-12}$$ S by default, across junctions to help convergence. That is a 1 TΩ resistor in parallel with each device, the same size as the pseudo-resistor you are trying to simulate. With the default the thick-oxide pair above simulates at $$1.9\times10^{12}$$ Ω, exactly $$2/g_\mathrm{min}$$, thirty times too low. Simulate pseudo-resistors with `.option gmin=1e-15 abstol=1e-15` or lower and check that the result does not move when $$g_\mathrm{min}$$ falls further: Worked Example 30.1 ([Chapter 30]({% link chapters/30_flow.md %})) sweeps it and finds the values here still 3 % low at $$10^{-15}$$ S, settled from $$10^{-16}$$ S down.
+ngspice adds a conductance $$g_\mathrm{min}$$, $$10^{-12}$$ S by default, across junctions to help convergence. That is a 1 TΩ resistor in parallel with each device, the same size as the pseudo-resistor you are trying to simulate. With the default the thick-oxide pair above simulates at $$1.9\times10^{12}$$ Ω, close to $$2/g_\mathrm{min}$$, thirty times too low. Simulate pseudo-resistors with `.option gmin=1e-15 abstol=1e-15` or lower and check that the result does not move when $$g_\mathrm{min}$$ falls further: Worked Example 30.1 ([Chapter 30]({% link chapters/30_flow.md %})) sweeps it and finds the values here still 3 % low at $$10^{-15}$$ S, settled from $$10^{-16}$$ S down.
 
 </div>
 

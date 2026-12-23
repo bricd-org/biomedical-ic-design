@@ -60,7 +60,7 @@ The features cost little to compute. Band power is a filter, a squarer and an ac
 
 ## <span class="secnum">27.2</span>Case study: an EEG seizure-detection SoC
 
-The SoC of Verma et al. {% include cite.html keys="verma2010" %} is the reference design for this partition: chopper-stabilised instrumentation amplifiers, a multiplexed SAR converter and a feature processor that computes spectral energy features on chip, so that a seizure detector can run on the features rather than on raw EEG streamed off the device. Reading it after Part IV, look for three numbers: the energy of the analog front-end per channel, the energy of the feature computation per channel, and the data rate the chip would need without the features. The pattern of this chapter, in which features cost far less than transmission, is what made the design worthwhile.
+The SoC of Verma et al. {% include cite.html keys="verma2010" %} is the reference design for this partition: a chopper-stabilised instrumentation amplifier, a SAR converter and a feature processor for one EEG channel on each chip. The processor computes spectral energy features, and a central device runs the seizure detector on the features of all the worn chips rather than on raw EEG streamed to it. Reading it after Part IV, look for three numbers: the energy of the analog front-end per channel, the energy of the feature computation per channel, and the data rate the chip would need without the features. The pattern of this chapter, in which features cost far less than transmission, is what made the design worthwhile.
 
 ## <span class="secnum">27.3</span>Compression
 

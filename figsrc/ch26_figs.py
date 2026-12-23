@@ -22,7 +22,7 @@ import biosig as bs
 from scipy import signal as sps
 
 CH, G = 8, 5
-FS_IN = 5e-3
+FS_IN = 6.25e-3
 rng0 = np.random.default_rng(26)
 PATTERN = rng0.uniform(0.05, 1.0, (G, CH)) * 0.6e-3          # rms amplitude per channel and gesture
 
@@ -91,7 +91,7 @@ def fig():
     a2.axhline(100 / G, color=MUTED, ls=":", lw=0.8)
     a2.text(2.7, 22, "chance: 20 %", fontsize=6.3, color=MUTED)
     a2.set_xlim(2.5, 12.5); a2.set_ylim(0, 102)
-    finish(a2, xlabel="ADC bits (±5 mV input range)", ylabel="Gesture accuracy (%)", legend=True, loc="lower right")
+    finish(a2, xlabel="ADC bits (±6.25 mV input range)", ylabel="Gesture accuracy (%)", legend=True, loc="lower right")
     panel(a2, "b")
     savefig(fig, "ch26_emg")
 
@@ -103,7 +103,7 @@ DEADBAND = 20e-6              # ZC/SSC dead band used in Figure 26.1 and the tex
 
 
 def emg_record(seed=3):
-    """biosig.emg() (two contractions, 1 mV peak) plus 3.4 uVrms of input noise, quantised to 12 bits over +-5 mV."""
+    """biosig.emg() (two contractions, 1 mV peak) plus 3.4 uVrms of input noise, quantised to 12 bits over +-6.25 mV."""
     t, x = bs.emg(fs=FS_EMG, seed=seed)
     x = x + NOISE_EMG * np.random.default_rng(seed + 100).standard_normal(len(x))
     return t, bs.quantize(np.clip(x, -FS_IN, FS_IN * (1 - 2.0 ** -11)), 12, vfs=FS_IN)
@@ -129,7 +129,7 @@ def fig_features():
     te, F = sliding(x, FS_EMG)
     _, F0 = sliding(x, FS_EMG, T=0.0)
     fig, (a1, a2) = plt.subplots(1, 2, figsize=FULL2)
-    a1.plot(t, x * 1e3, color=PALE, lw=0.35, label="EMG (12 b, ±5 mV)")
+    a1.plot(t, x * 1e3, color=PALE, lw=0.35, label="EMG (12 b, ±6.25 mV)")
     a1.plot(te, F[:, 1] * 1e3, color=C1, lw=1.4, label="RMS, 200 ms window")
     a1.plot(te, -F[:, 1] * 1e3, color=C1, lw=1.4)
     for k, (t0, a) in enumerate(((2.6, 0.22), (2.65, 0.12))):
@@ -325,7 +325,7 @@ def fig_spikes():
 
 def numbers():
     from scipy import stats
-    print("== EMG envelope and features (biosig.emg, 12 b over +-5 mV, 3.4 uVrms noise)")
+    print("== EMG envelope and features (biosig.emg, 12 b over +-6.25 mV, 3.4 uVrms noise)")
     t, x = emg_record()
     te, F = sliding(x, FS_EMG)
     _, F0 = sliding(x, FS_EMG, T=0.0)
@@ -347,7 +347,7 @@ def numbers():
         mu, mx = latency(win, hop)
         print("  W %3.0f ms H %3.0f ms: %3.0f / %3.0f ms (analytic %3.0f / %3.0f) decisions/s %2.0f"
               % (win * 1e3, hop * 1e3, mu * 1e3, mx * 1e3, (win + hop) / 2 * 1e3, (win / 2 + hop) * 1e3, 1 / hop))
-    print("== Feature engine: integer check and word lengths (8-bit and 12-bit codes over +-5 mV, 1 mV peak EMG)")
+    print("== Feature engine: integer check and word lengths (8-bit and 12-bit codes over +-6.25 mV, 1 mV peak EMG)")
     for bits in (8, 12):
         lsb = 2 * FS_IN / 2 ** bits
         codes = np.floor(np.clip(x, -FS_IN, FS_IN * (1 - 2.0 ** (1 - bits))) / lsb).astype(int)

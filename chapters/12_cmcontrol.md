@@ -60,6 +60,8 @@ The test applies 10 Vrms of common mode at 50 Hz with a 40.7 kΩ imbalance in on
 
 With the amplifier's 100 dB of intrinsic CMRR included ([Figure 12.2](#fig-12-2)a): the chopped but unboosted front-end (6.25 MΩ) leaves 1.8 mVpp and fails; the boosted front-end (200 MΩ) leaves **0.06 mVpp**, 24 dB inside the limit. A loop gain of 10 would leave 0.55 mVpp with the boosted front-end, a pass with only 5 dB of margin.
 
+These numbers use the differential input impedance of [Chapter 10]({% link chapters/10_dsl.md %}) for the common mode as well, which is a cautious assumption. A chopper that swaps two inputs at the same voltage moves no charge, so an ideal chopped input loads the common mode less than it loads the signal; pad and wiring capacitance (640 MΩ at 50 Hz for 5 pF) and the mismatch between the two halves then set $$Z_\mathrm{cm}$$. Measure it separately, with both inputs driven together.
+
 </div>
 
 **Stability.** The RLD loop contains the patient. The amplifier, usually an integrator for high gain at 50 Hz, drives the body's capacitance to ground (about 200 pF, varying from person to person) through the RL electrode and a series resistor $$R_\mathrm{o}$$. That forms a second pole at $$1/[2\pi C_\mathrm{body}(R_\mathrm{o} + Z_\mathrm{e})]$$. A loop gain of 100 at 50 Hz means an integrator crossover at 5 kHz, and the phase margin depends on where the second pole falls ([Figure 12.2](#fig-12-2)b).

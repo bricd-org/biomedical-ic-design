@@ -73,7 +73,7 @@ The channel's CMRR has an intrinsic part and a part lost to the source ([Chapter
 
 **Area.** The input capacitors dominate: two 20 pF MIM capacitors per channel (0.027 mm²), the anti-alias filter's capacitors (about 0.03 mm²), the servo and boosting capacitors, the LNA, PGA and ΔΣ transistors. With routing, about 0.14 mm² per channel, 1.15 mm² for eight. The SAR, references, bias, LDOs and right-leg drive add about 0.2 mm², the digital back end about 0.3 mm²: **about 1.7 mm² of core**, plus the pad ring.
 
-**Data rate.** Features, 0.3–12.5 kb/s; raw data on demand up to 192 kb/s (eight channels of EMG), both well within an SPI link at a few megahertz ([Chapter 27]({% link chapters/27_soc.md %})).
+**Data rate.** Features, 0.3–12.5 kb/s; raw data on demand up to 192 kb/s (eight channels of EMG) or 384 kb/s (one spike channel at 32 kS/s), all well within an SPI link at a few megahertz ([Chapter 27]({% link chapters/27_soc.md %})).
 
 <figure id="fig-29-3">
   <img src="{{ '/assets/figs/ch29_budgets.svg' | relative_url }}" style="width:720px" alt="Stacked noise-power budget of one channel with wet and dry electrodes against the 1.5 microvolt target, and stacked power per channel by block in ECG/EEG and EMG modes against 10 microwatts">
@@ -99,12 +99,12 @@ The demo below holds the two budgets of [Figure 29.3](#fig-29-3). Change the LNA
 | High-pass corner | 0.5 Hz; 0.05 Hz for diagnostic ECG | 0.5 or 0.05 Hz from the servo's programmable bias, held over process and 0–45 °C; fast-settle mode while clipped and 26 ms after | 8, 10, 30, 33 |
 | Input impedance | ≥ 2.5 MΩ; ≥ 100 MΩ for dry | 6.25 MΩ chopped; about 200 MΩ boosted | 9, 10 |
 | ECG/EEG converter | 16 bits | incremental ΔΣ, 16.5 bits at 500 S/s | 13, 19, 20 |
-| EMG/spike converter | 12 bits | asynchronous SAR, ENOB ≥ 11, 16 kS/s shared | 13–18 |
+| EMG/spike converter | 12 bits | asynchronous SAR, ENOB ≥ 11, 16 kS/s shared (32 kS/s for one spike channel) | 13–18 |
 | Power per channel | < 10 µW | 6.8 µW (ECG/EEG), 4.9 µW (EMG) | 6, 14, 18, 20, 29 |
 | Supply, process | 1.2 V, SG13G2 | 1.2 V core, 3.3 V servo, IHP SG13G2 | 5, 10, 30 |
-| Data out | SPI | features 0.3–12.5 kb/s; raw ≤ 192 kb/s | 27 |
+| Data out | SPI | features 0.3–12.5 kb/s; raw ≤ 384 kb/s | 27 |
 
-The converter routing of [Figure 1.1]({% link chapters/01_why.md %}#fig-1-1) follows from Part III. **ECG and EEG** go to the incremental ΔΣ: their dynamic range, set by the residual electrode offset and artefacts, needs 16 bits, and at that resolution the oversampled converter's 1.1 pF sampling capacitor beats the 150 pF a Nyquist converter would need ([Chapter 14]({% link chapters/14_adcspecs.md %})). **EMG and spikes** go to the SAR: 12 bits suffice ([Chapter 13]({% link chapters/13_sampling.md %})), and at those bandwidths a shared Nyquist converter at about 12 pJ per conversion is almost free. A heart-rate-only mode could go further, with the ΔΣ at about 8 bits and the front-end bias halved ([Chapter 24]({% link chapters/24_ecg.md %})).
+The converter routing of [Figure 1.1]({% link chapters/01_why.md %}#fig-1-1) follows from Part III. **ECG and EEG** go to the incremental ΔΣ: their dynamic range, set by the residual electrode offset and artefacts, needs 16 bits, and at that resolution the oversampled converter's 1.1 pF sampling capacitor beats the 150 pF a Nyquist converter would need ([Chapter 14]({% link chapters/14_adcspecs.md %})). **EMG and spikes** go to the SAR: 12 bits suffice ([Chapter 13]({% link chapters/13_sampling.md %})), and at those bandwidths a shared Nyquist converter at about 7 pJ per conversion is almost free. A heart-rate-only mode could go further, with the ΔΣ at about 8 bits and the front-end bias halved ([Chapter 24]({% link chapters/24_ecg.md %})).
 
 ## <span class="secnum">29.5</span>The bioimpedance channel
 
@@ -112,7 +112,7 @@ The optional impedance channel of [Chapter 28]({% link chapters/28_bioz.md %}) a
 
 ## <span class="secnum">29.6</span>One clock
 
-Every clock on the chip comes from one 1.024 MHz reference, an external clock or a trimmed RC oscillator, through dividers ([Figure 29.4](#fig-29-4)). Divided by two, it runs the ΔΣ loops, the decimators and the features at 512 kHz; 1024 of those cycles make one incremental conversion, so each channel delivers a 16-bit word every 2 ms, 500 S/s ([Chapter 20]({% link chapters/20_dscircuits.md %})). Divided by 256, it gives the 4 kHz chopper clock ([Chapter 9]({% link chapters/09_chopper.md %})): a whole number of chopper periods, eight, fits in each ΔΣ conversion. Divided by 64, it starts a SAR conversion every 62.5 µs; the 8:1 multiplexer visits each channel every 500 µs, 2 kS/s per channel, while the SAR times its own bit cycles ([Chapter 18]({% link chapters/18_sar.md %})). The impedance excitation, 51.2 kHz in I and Q phases, falls between the chopper's odd harmonics, as [Chapter 28]({% link chapters/28_bioz.md %}) requires. Only the SPI port runs on the host's clock.
+Every clock on the chip comes from one 1.024 MHz reference, an external clock or a trimmed RC oscillator, through dividers ([Figure 29.4](#fig-29-4)). Divided by two, it runs the ΔΣ loops, the decimators and the features at 512 kHz; 1024 of those cycles make one incremental conversion, so each channel delivers a 16-bit word every 2 ms, 500 S/s ([Chapter 20]({% link chapters/20_dscircuits.md %})). Divided by 256, it gives the 4 kHz chopper clock ([Chapter 9]({% link chapters/09_chopper.md %})): a whole number of chopper periods, eight, fits in each ΔΣ conversion. Divided by 64, it starts a SAR conversion every 62.5 µs; the 8:1 multiplexer visits each channel every 500 µs, 2 kS/s per channel, while the SAR times its own bit cycles ([Chapter 18]({% link chapters/18_sar.md %})). In spike mode the divider is 32 and the multiplexer stays on one channel, which gives it 32 kS/s. The impedance excitation, 51.2 kHz in I and Q phases, falls between the chopper's odd harmonics, as [Chapter 28]({% link chapters/28_bioz.md %}) requires. Only the SPI port runs on the host's clock.
 
 Locking every clock to one reference is what makes the chopper harmless to the converters. Each channel is sampled at the same point of every chopper period, so the residual ripple aliases to a small constant offset instead of a beat tone inside the signal band. A separate oscillator for any one block would bring the beat back, at a frequency that drifts with temperature.
 

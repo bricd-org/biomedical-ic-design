@@ -20,7 +20,7 @@
 - key: pelgrom
   text: "Marcel J. M. Pelgrom. *Analog-to-Digital Conversion*, 3rd edition. Springer, 2017."
 - key: schreier
-  text: "Richard Schreier, Gabor C. Temes and Shanthi Pavan. *Understanding Delta-Sigma Data Converters*, 2nd edition. Wiley-IEEE Press, 2017."
+  text: "Shanthi Pavan, Richard Schreier and Gabor C. Temes. *Understanding Delta-Sigma Data Converters*, 2nd edition. Wiley-IEEE Press, 2017."
 - key: jkutemplate
   text: "Simon Dorrer and Harald Pretl. *A tutorial on open-source analog-mixed-signal chip design with the ihp-sg13g2 Open-PDK (ihp-sg13g2-ams-chip-template)*. 2026. <https://github.com/iic-jku/ihp-sg13g2-ams-chip-template>"
 - key: sarpeshkar

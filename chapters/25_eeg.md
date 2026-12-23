@@ -61,7 +61,7 @@ ICA needs many channels and offline computation. On chip, the practical approach
 
 ## <span class="secnum">25.3</span>Seizure-onset detection
 
-An epileptic seizure typically shows as a rhythmic discharge, often in the theta range, with a large amplitude, building up over seconds. Detectors compute features per window, two seconds in this example, and classify each window. The SoC of Verma et al. {% include cite.html keys="verma2010" %} computed spectral energy features on chip for exactly this purpose, so that only detections, not raw EEG, had to leave the device.
+An epileptic seizure typically shows as a rhythmic discharge, often in the theta range, with a large amplitude, building up over seconds. Detectors compute features per window, two seconds in this example, and classify each window. The SoC of Verma et al. {% include cite.html keys="verma2010" %} computed spectral energy features on chip for exactly this purpose, so that each one-channel chip sent feature vectors, not raw EEG, to a central device that made the detection.
 
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example 25.1 · How many bits does seizure detection need?</div>

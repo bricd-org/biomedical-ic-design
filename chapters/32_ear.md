@@ -53,7 +53,7 @@ Gel and an ear are a poor combination for daily use, so ear-EEG is usually recor
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example 32.1 · An ear-EEG noise budget</div>
 
-Start from the channel budget of [Chapter 29]({% link chapters/29_arch.md %}), all referred to the input over 0.5–100 Hz: electrodes 0.34 µVrms (wet) or 1.20 µVrms (dry), chopped LNA 0.36 µVrms, input resistors 0.13 µVrms, the rest 0.05 µVrms. The total is 0.51 µVrms wet and 1.26 µVrms dry ([Figure 32.1](#fig-32-1)a). For ear-EEG, whose rhythms are a few microvolts, aim for about 0.5 µVrms. Narrowing the band to the 1–40 Hz that sleep and alpha need scales each white term by $$\sqrt{39/99.5} = 0.63$$: 0.32 µVrms wet, 0.79 µVrms dry. With wet contacts the amplifier and the electrodes share the budget; with dry contacts the electrodes take 90 % of the noise power, and no amount of LNA current reaches 0.5 µVrms. The contact, not the chip, decides.
+Start from the channel budget of [Chapter 29]({% link chapters/29_arch.md %}), all referred to the input over 0.5–100 Hz: electrodes 0.34 µVrms (wet) or 1.20 µVrms (dry), chopped LNA 0.36 µVrms, input resistors 0.13 µVrms, the rest 0.05 µVrms. The total is 0.51 µVrms wet and 1.26 µVrms dry ([Figure 32.1](#fig-32-1)a). For ear-EEG, whose rhythms are a few microvolts, aim for about 0.5 µVrms. Narrowing the band to the 1–40 Hz that sleep and alpha need scales each white term by $$\sqrt{39/99.5} = 0.63$$: 0.32 µVrms wet, 0.79 µVrms dry. With wet contacts the amplifier and the electrodes share the budget; with dry contacts the electrodes take 91 % of the noise power, and no amount of LNA current reaches 0.5 µVrms. The contact, not the chip, decides.
 
 </div>
 

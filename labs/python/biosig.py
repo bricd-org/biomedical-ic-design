@@ -293,9 +293,11 @@ def butter_atten_db(f, fc, order):
 
 def sqnr_os_db(nbits, osr, order=0):
     """Peak SQNR (dB) of an N-bit quantiser oversampled by osr, with order-L noise shaping
-    (L = 0: plain oversampling, +3 dB per octave; L >= 1: NTF = (1 - z^-1)^L, linear model)."""
+    (L = 0: plain oversampling, +3 dB per octave; L >= 1: NTF = (1 - z^-1)^L, linear model).
+    The 2^N levels span full scale, so the step is FS/(2^N - 1): 20 log10(2^N - 1) is 6.02 N for
+    many bits and 0 for a 1-bit quantiser (levels +-1, error power 1/3)."""
     L = order
-    return (6.02 * nbits + 1.76 - 10 * np.log10(np.pi ** (2 * L) / (2 * L + 1))
+    return (20 * np.log10(2.0 ** nbits - 1) + 1.76 - 10 * np.log10(np.pi ** (2 * L) / (2 * L + 1))
             + (20 * L + 10) * np.log10(np.asarray(osr, float)))
 
 

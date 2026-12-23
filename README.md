@@ -81,15 +81,14 @@ Then open <http://localhost:4000/biomedical-ic-design/>.
 To redraw the figures (NumPy, SciPy, Matplotlib):
 
 ```bash
-cd figsrc && for f in ch0*_figs.py; do python "$f"; done
+cd figsrc && for f in ch*_figs.py ch*_svg.py labs_figs.py; do python "$f"; done
 ```
 
 ## Next steps
 
-1. Optional diagrams: SAR asynchronous timing (Ch 18), level-crossing sampler (Ch 21), lead-off detection (Ch 12).
-2. Simulate the bias-controlled servo pseudo-resistor (Ch 10) and its large-signal behaviour during fast-settle
+1. Simulate the bias-controlled servo pseudo-resistor (Ch 10) and its large-signal behaviour during fast-settle
    (Ch 33), which the text describes but does not yet simulate.
-3. Refine the numbers as the labs are run on silicon. `HANDOFF.md` section 4 has the details.
+2. Refine the numbers as the labs are run on silicon. `HANDOFF.md` section 4 has the details.
 
 ## AI assistance and corrections
 

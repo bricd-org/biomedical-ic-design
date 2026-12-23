@@ -84,7 +84,7 @@ Sample at 2 kS/s instead and the first folding frequency moves to 1850 Hz, more 
 
 </div>
 
-The lesson for a biomedical chip is that the anti-alias filter is set by the interferers, not by the signal. The ΔΣ converter of [Chapter 19]({% link chapters/19_dstheory.md %}) samples so fast that its first folding frequency is tens of kilohertz away, where a single pole and the front-end's own roll-off suffice; the SAR, running near the Nyquist rate, needs the filter that [Chapter 11]({% link chapters/11_filters.md %}) designs.
+The lesson for a biomedical chip is that the anti-alias filter is set by the interferers, not by the signal. The ΔΣ converter of [Chapter 19]({% link chapters/19_dstheory.md %}) samples so fast that its first folding frequency is hundreds of kilohertz away, where a single pole and the front-end's own roll-off suffice; the SAR, running near the Nyquist rate, needs the filter that [Chapter 11]({% link chapters/11_filters.md %}) designs.
 
 ## <span class="secnum">13.2</span>The quantisation-noise model
 
@@ -114,11 +114,11 @@ Each bit adds 6 dB. The same relation, read backwards, defines the **effective n
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example 13.3 · Bits for the EMG channel</div>
 
-In EMG mode the programmable gain ([Chapter 11]({% link chapters/11_filters.md %})) is set so that ±5 mV at the electrodes fills the SAR's range. Referred to the input, $$V_\mathrm{FS} = 10$$ mV and a 12-bit LSB is
+In EMG mode the programmable gain ([Chapter 11]({% link chapters/11_filters.md %})) sets a total gain of 80, so the SAR's ±0.5 V range corresponds to ±6.25 mV at the electrodes: the largest surface EMG, ±5 mV, with some margin. Referred to the input, $$V_\mathrm{FS} = 12.5$$ mV and a 12-bit LSB is
 
-$$\Delta = \frac{10\ \text{mV}}{4096} = 2.44\ \text{µV}, \qquad \frac{\Delta}{\sqrt{12}} = 0.70\ \text{µVrms}.$$
+$$\Delta = \frac{12.5\ \text{mV}}{4096} = 3.05\ \text{µV}, \qquad \frac{\Delta}{\sqrt{12}} = 0.88\ \text{µVrms}.$$
 
-The analog noise in the EMG band (10–500 Hz) is about $$1.5\sqrt{490/99.5} \approx 3.3$$ µVrms ([Worked Example 2.3]({% link chapters/02_signals.md %})). Adding the two in power gives $$\sqrt{3.33^2 + 0.70^2} = 3.40$$ µVrms: quantisation costs 2 %. A 10-bit converter would give 2.8 µVrms of quantisation noise and raise the total to 4.4 µVrms, about 30 % worse.
+The analog noise in the EMG band (10–500 Hz) is about $$1.5\sqrt{490/99.5} \approx 3.3$$ µVrms ([Worked Example 2.3]({% link chapters/02_signals.md %})). Adding the two in power gives $$\sqrt{3.33^2 + 0.88^2} = 3.44$$ µVrms: quantisation costs 3 %. A 10-bit converter would give 3.5 µVrms of quantisation noise and raise the total to 4.8 µVrms, about 45 % worse.
 
 </div>
 
@@ -143,9 +143,9 @@ The demo below shows both effects of this and the previous section. It starts at
 
 ## <span class="secnum">13.3</span>Dither and oversampling
 
-The cure for a quantiser whose error is not busy is to make it busy. Adding a small random signal, **dither**, before the quantiser moves the input across levels at random, so the error decorrelates from the signal. Triangular dither of 1 LSB peak to peak removes the dependence of the error's mean and power on the input entirely; Gaussian dither of about half an LSB rms or more does nearly as well. The price is the dither's own noise, visible in [Figure 13.3](#fig-13-3)b as a higher floor.
+The cure for a quantiser whose error is not busy is to make it busy. Adding a small random signal, **dither**, before the quantiser moves the input across levels at random, so the error decorrelates from the signal. Triangular dither of 2 LSB peak to peak (±1 LSB, the sum of two uniform dithers of 1 LSB each) removes the dependence of the error's mean and power on the input entirely; Gaussian dither of about half an LSB rms or more does nearly as well. The price is the dither's own noise, visible in [Figure 13.3](#fig-13-3)b as a higher floor.
 
-A biomedical front-end usually gets dither for free. In Worked Example 13.3 the analog noise at the converter is 3.3 µVrms, which is 1.4 LSB rms. That is more than enough to keep the error white, as long as the gain stages are designed so that the amplifier's noise, and not the quantiser, sets the floor. Choose the LSB by the one-third rule and the quantiser behaves like the model.
+A biomedical front-end usually gets dither for free. In Worked Example 13.3 the analog noise at the converter is 3.3 µVrms, which is 1.1 LSB rms. That is more than enough to keep the error white, as long as the gain stages are designed so that the amplifier's noise, and not the quantiser, sets the floor. Choose the LSB by the one-third rule and the quantiser behaves like the model.
 
 Once the error is white, its power $$\Delta^2/12$$ is spread evenly over $$0 \ldots f_\mathrm{s}/2$$. Sample faster than Nyquist and the same power is spread thinner. If the signal occupies only $$0 \ldots f_\mathrm{B}$$, a digital low-pass filter after the converter keeps only the fraction $$2f_\mathrm{B}/f_\mathrm{s}$$ of it. Define the **oversampling ratio**
 
@@ -160,9 +160,9 @@ A 12-bit converter samples an EEG with a 100 Hz band. At 256 S/s its SQNR is 74 
 
 $$\mathrm{SQNR} = 74.0 + 10\log_{10}128 = 74.0 + 21.1 = 95.1\ \text{dB} \;\approx\; 15.5\ \text{bits}.$$
 
-Four extra bits, but at a hundred times as many conversions, and so roughly a hundred times the converter energy. And it works only if the error is white: the simulated points in [Figure 13.4](#fig-13-4)a fall up to 3 dB short at high OSR because a pure sine's quantisation error has harmonics that stay in band.
+Three and a half extra bits, but at a hundred times as many conversions, and so roughly a hundred times the converter energy. And it works only if the error is white: the simulated points in [Figure 13.4](#fig-13-4)a fall up to 3 dB short at high OSR because a pure sine's quantisation error has harmonics that stay in band.
 
-A **noise-shaping** loop does far better at the same OSR. With a *1-bit* quantiser, plain oversampling by 128 gives only 29 dB; a second-order noise-shaping loop gives about 100 dB in the linear model of [Chapter 19]({% link chapters/19_dstheory.md %}) and 85 dB in simulation at −6 dBFS, because it pushes the quantisation noise out of the band instead of only spreading it.
+A **noise-shaping** loop does far better at the same OSR. With a *1-bit* quantiser, plain oversampling by 128 gives only 23 dB; a second-order noise-shaping loop gives about 94 dB in the linear model of [Chapter 19]({% link chapters/19_dstheory.md %}) and 85 dB in simulation at −6 dBFS, because it pushes the quantisation noise out of the band instead of only spreading it.
 
 </div>
 
@@ -243,7 +243,7 @@ A 50 Hz notch filter after the converter does not remove mains interference that
 
 </div>
 
-**Read with this chapter.** Pelgrom {% include cite.html keys="pelgrom" %} for sampling, quantisation and jitter, Schreier, Temes and Pavan {% include cite.html keys="schreier" %} for oversampling and the noise model.
+**Read with this chapter.** Pelgrom {% include cite.html keys="pelgrom" %} for sampling, quantisation and jitter, Pavan, Schreier and Temes {% include cite.html keys="schreier" %} for oversampling and the noise model.
 
 <div class="tbox tbox-takeaways" markdown="1">
 <div class="tbox-title">Key takeaways</div>
@@ -251,7 +251,7 @@ A 50 Hz notch filter after the converter does not remove mains interference that
 - Sampling folds everything above $$f_\mathrm{s}/2$$ into the band; the anti-alias filter is set by the interferers, which fold to frequencies no later filter can reach.
 - At 256 S/s the 250 Hz mains harmonic lands at 6 Hz; a Nyquist-rate ECG channel at 500 S/s needs an 8th-order filter for a 1 mVrms interferer, while 2 kS/s needs only 3rd order.
 - An ideal $$N$$-bit quantiser gives $$6.02N + 1.76$$ dB with a full-scale sine; the white-noise model fails for small, slow or overloading inputs, and dither (often the front-end's own noise) restores it.
-- Keep quantisation noise at most a third of the analog noise; for EMG that means 12 bits over ±5 mV.
+- Keep quantisation noise at most a third of the analog noise; for EMG that means 12 bits over ±6.25 mV.
 - Plain oversampling buys only 3 dB per octave; noise shaping (Chapter 19) does much better.
 - Jitter of a few nanoseconds is harmless at ExG frequencies.
 

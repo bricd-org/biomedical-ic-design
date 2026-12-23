@@ -102,6 +102,8 @@ The chopper's ripple at 4 kHz is the one in-band-adjacent tone the decimator mus
 
 ## <span class="secnum">20.6</span>The reference design
 
+[Table 20.1](#tab-20-1) collects the choices of this chapter and [Chapter 19]({% link chapters/19_dstheory.md %}).
+
 **Table 20.1. The Open-BioAFE ECG/EEG converter, per channel.**
 {: .tabcaption #tab-20-1 }
 
@@ -144,7 +146,7 @@ Assuming the decimator removes every tone at a multiple of the output rate. Only
 
 </div>
 
-**Read with this chapter.** Schreier, Temes and Pavan {% include cite.html keys="schreier" %} (switched-capacitor and continuous-time loops, incremental converters, decimation), python-deltasigma {% include cite.html keys="pydeltasigma" %}.
+**Read with this chapter.** Pavan, Schreier and Temes {% include cite.html keys="schreier" %} (switched-capacitor and continuous-time loops, incremental converters, decimation), python-deltasigma {% include cite.html keys="pydeltasigma" %}.
 
 <div class="tbox tbox-takeaways" markdown="1">
 <div class="tbox-title">Key takeaways</div>

@@ -256,7 +256,7 @@ In `figsrc/ch23_figs.py`, decimate the input to 125 S/s before the high-pass and
 <div class="tbox-title">Key takeaways</div>
 
 - Decimate to the application's rate first: 500 S/s for diagnostic ECG, 125–250 S/s for monitoring, 256 S/s for EEG.
-- A causal 0.5 Hz high-pass reads a 0.15 mV ST elevation as 0.107 mV and a two-stage median baseline filter as 0.026 mV; zero-phase filtering, a 0.05 Hz corner or a spline through the PR segments preserves it.
+- A causal 0.5 Hz high-pass reads a 0.15 mV ST elevation as 0.107 mV and a two-stage median baseline filter as 0.026 mV; zero-phase filtering keeps 0.131 mV of it, and a 0.05 Hz corner or a spline through the PR segments preserves it.
 - A linear-phase FIR delays by $$(N-1)/2$$ samples, 2.2 s for a 0.5 Hz transition at any rate; a causal IIR band-pass reads the ST elevation 45 % low.
 - A 50 Hz notch with $$r = 0.99$$ at 500 S/s is 1.6 Hz wide and settles with $$\tau = 0.2$$ s. Adaptive notches track the mains frequency; comb filters remove all harmonics at the cost of extra notches.
 - Wavelets denoise without blurring and isolate the QRS scales.

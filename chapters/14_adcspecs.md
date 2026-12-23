@@ -207,7 +207,7 @@ A figure of merit is only comparable within the regime it was made for. The Wald
 
 </div>
 
-**Read with this chapter.** Murmann {% include cite.html keys="murmannsurvey" %} for the survey data and its plots, Pelgrom {% include cite.html keys="pelgrom" %} for specifications, matching and the energy limits, Schreier, Temes and Pavan {% include cite.html keys="schreier" %} for the Schreier FoM and incremental converters.
+**Read with this chapter.** Murmann {% include cite.html keys="murmannsurvey" %} for the survey data and its plots, Pelgrom {% include cite.html keys="pelgrom" %} for specifications, matching and the energy limits, Pavan, Schreier and Temes {% include cite.html keys="schreier" %} for the Schreier FoM and incremental converters.
 
 <div class="tbox tbox-takeaways" markdown="1">
 <div class="tbox-title">Key takeaways</div>

@@ -103,16 +103,16 @@ Try the two kinds of search below. Step through a conversion, then switch on the
 
 A behavioural Monte Carlo (`figsrc/ch18_figs.py`) converts a near-full-scale sine with SG13G2-sized units ($$\sigma_u = 1.24$$ %) and a comparator with LSB/4 of noise ([Figure 18.3](#fig-18-3)a). The median effective resolution is:
 
-- binary, 12 cycles: **11.5 bits** uncalibrated, 11.8 bits with calibrated weights;
-- radix 1.8, 14 cycles: 11.3 bits uncalibrated, **11.8 bits** calibrated.
+- binary, 12 cycles: **11.3 bits** uncalibrated, 11.5 bits with calibrated weights;
+- radix 1.8, 14 cycles: 11.2 bits uncalibrated, **11.5 bits** calibrated.
 
-Uncalibrated, the redundant array is worse, because its non-binary weights do not add up to a uniform code. Calibrated, both reach the noise limit. Redundancy pays for its two extra cycles elsewhere: it guarantees a gap-free curve for every die, not just the median one, and it lets the early decisions use the fast, noisy comparator mode of [Chapter 16]({% link chapters/16_comparators.md %}). Only as many as the redundancy allows, though: with integer weights of 1, 2, 3, 5, 9, 17, 30, 55, … units, the lowest decisions can absorb only 0–4 LSB of error, less than the fast mode's 0.6 mV (2.5 LSB) of noise. [Lab 8]({% link labs/lab08_sar.md %}) finds a median of 10.0 effective bits with three low-noise decisions, 11.0 with seven and 11.4 with all fourteen (comparator and kT/C noise included); seven low-noise decisions are the design point.
+Uncalibrated, the redundant array is worse, because its non-binary weights do not add up to a uniform code. Calibrated, both reach the noise limit. Redundancy pays for its two extra cycles elsewhere: it guarantees a gap-free curve for every die, not just the median one, and it lets the early decisions use the fast, noisy comparator mode of [Chapter 16]({% link chapters/16_comparators.md %}). Only as many as the redundancy allows, though: with integer weights of 1, 2, 3, 5, 9, 17, 30, 55, … units, the lowest decisions can absorb only 0–4 LSB of error, while the fast mode's 0.42 mV of noise (1.7 LSB rms) often reaches further. [Lab 8]({% link labs/lab08_sar.md %}) finds a median of 10.5 effective bits with three low-noise decisions, just under 11 with five, 11.2 with seven and 11.4 with all fourteen (comparator and kT/C noise included); seven low-noise decisions are the design point.
 
 </div>
 
 <figure id="fig-18-3">
   <img src="{{ '/assets/figs/ch18_sar.svg' | relative_url }}" style="width:720px" alt="Effective number of bits versus unit-capacitor mismatch for binary and redundant SAR arrays with and without calibration, and the estimated energy per conversion broken down by block">
-  <figcaption><span class="capnum">Figure 18.3.</span> <strong>Calibration recovers the small DAC; the comparator dominates the energy.</strong> (a) Median ENOB of a behavioural 12-bit SAR against unit-capacitor mismatch, for a binary array (12 cycles) and a radix-1.8 array (14 cycles), with ideal (solid) and calibrated (dashed) weights; the dotted line marks the 0.98 fF SG13G2 unit. (b) Estimated energy per conversion of the Open-BioAFE SAR: comparator with the noise-mode trick (Chapter 16), CDAC switching and average reference charge (Chapter 17), SAR logic and sampler. Computed in <code>figsrc/ch18_figs.py</code>; the logic and sampler figures are estimates.</figcaption>
+  <figcaption><span class="capnum">Figure 18.3.</span> <strong>Calibration recovers the small DAC; the comparator dominates the energy.</strong> (a) Median ENOB of a behavioural 12-bit SAR against unit-capacitor mismatch, for a binary array (12 cycles) and a radix-1.8 array (14 cycles), with ideal (solid) and calibrated (dashed) weights; the dotted line marks the 0.98 fF SG13G2 unit. (b) Estimated energy per conversion of the Open-BioAFE SAR: comparator with the noise-mode trick (Chapter 16), CDAC switching, which is also the average charge the reference delivers (Chapter 17), SAR logic and sampler. Computed in <code>figsrc/ch18_figs.py</code>; the logic and sampler figures are estimates.</figcaption>
 </figure>
 
 ## <span class="secnum">18.5</span>Power gating and duty cycling
@@ -122,25 +122,25 @@ A biosignal SAR spends most of its time doing nothing. With asynchronous timing 
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example 18.2 · The SAR's power budget</div>
 
-The energy per conversion adds up to about **11.7 pJ** ([Figure 18.3](#fig-18-3)b): comparator 8.0 pJ (seven low-noise decisions at 1.06 pJ and seven fast ones at 0.08 pJ, from the SG13G2 StrongARM of [Lab 7]({% link labs/lab07_comparator.md %})), SAR logic 1.5 pJ, CDAC switching 0.84 pJ, average reference charge 0.84 pJ, sampler and timing 0.5 pJ. At 16 kS/s that is **0.19 µW** for all eight channels, 23 nW per channel. With 11 effective bits the Walden figure of merit is $$11.7\ \text{pJ}/2^{11} = 5.7$$ fJ per step, inside the 10 fJ/step target of [Chapter 14]({% link chapters/14_adcspecs.md %}).
+The energy per conversion adds up to about **7.4 pJ** ([Figure 18.3](#fig-18-3)b): comparator 4.6 pJ (seven low-noise decisions at 0.57 pJ and seven fast ones at 0.08 pJ, from the SG13G2 StrongARM of [Lab 7]({% link labs/lab07_comparator.md %})), SAR logic 1.5 pJ, CDAC switching 0.84 pJ (the charge the reference delivers, [Chapter 17]({% link chapters/17_cdac.md %})), sampler and timing 0.5 pJ. At 16 kS/s that is **0.12 µW** for all eight channels, 15 nW per channel. With 11 effective bits the Walden figure of merit is $$7.4\ \text{pJ}/2^{11} = 3.6$$ fJ per step, inside the 10 fJ/step target of [Chapter 14]({% link chapters/14_adcspecs.md %}).
 
 </div>
 
 ## <span class="secnum">18.6</span>Case study: a 12-bit SAR in a seizure-detection SoC
 
-The EEG acquisition SoC of Verma et al. {% include cite.html keys="verma2010" %} is a useful reference design to read alongside this chapter. It multiplexes many EEG channels into a low-voltage SAR converter, chops its front-ends, and computes seizure-detection features on chip. While reading it, look for the choices this chapter discussed: how the sampling capacitor is sized against $$kT/C$$ and leakage, how the DAC is switched, how the converter is clocked and duty-cycled, and how much of the total power the converter takes compared with the front-ends and the digital processor. Then compare with the open 12-bit SAR of Moser and Pretl in SKY130 {% include cite.html keys="jkusar" %}, whose schematics, layout and verification are public, and with the 8-bit synchronous SAR of the IHP Analog Academy in SG13G2 {% include cite.html keys="ihpacademy" %}.
+The EEG acquisition SoC of Verma et al. {% include cite.html keys="verma2010" %} is a useful reference design to read alongside this chapter. Each chip serves one EEG channel, worn close to its electrode: a chopped front-end, a 12-bit SAR converter and a processor that extracts the features for seizure detection. The chip sends feature vectors, not raw samples, to a central device, which combines up to 18 channels and makes the detection. While reading it, look for the choices this chapter discussed: how the sampling capacitor is sized against $$kT/C$$ and leakage, how the DAC is switched, how the converter is clocked and duty-cycled, and how much of the total power the converter takes compared with the front-ends and the digital processor. Then compare with the open 12-bit SAR of Moser and Pretl in SKY130 {% include cite.html keys="jkusar" %}, whose schematics, layout and verification are public, and with the 8-bit synchronous SAR of the IHP Analog Academy in SG13G2 {% include cite.html keys="ihpacademy" %}.
 
 <div class="tbox tbox-insight" markdown="1">
 <div class="tbox-title">What this means for your design</div>
 
-Convert in a fast asynchronous burst and sleep for the rest of the period, so nothing with static current runs between samples. Build the DAC from small units, about 1 fF, and recover the linearity digitally: 14 redundant cycles of radix 1.8 and weights calibrated at power-up give 11 bits or more for every die and allow the early decisions to be fast and noisy, as many as the redundancy can absorb. Expect the comparator to dominate the energy, then the logic. A converter at about 12 pJ per conversion, 0.19 µW for eight channels, is negligible beside the front-ends.
+Convert in a fast asynchronous burst and sleep for the rest of the period, so nothing with static current runs between samples. Build the DAC from small units, about 1 fF, and recover the linearity digitally: 14 redundant cycles of radix 1.8 and weights calibrated at power-up give 11 bits or more for every die and allow the early decisions to be fast and noisy, as many as the redundancy can absorb. Expect the comparator to dominate the energy, then the logic. A converter at about 7 pJ per conversion, 0.12 µW for eight channels, is negligible beside the front-ends.
 
 </div>
 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Open-BioAFE target</div>
 
-12-bit asynchronous SAR, 14 cycles at radix 1.8 with foreground weight calibration, 16 kS/s shared by eight channels (2 kS/s each; 25 kS/s for one channel in spike mode), ENOB ≥ 11 with seven low-noise comparator decisions, about 11.7 pJ per conversion (5.7 fJ/step), duty-cycled with a burst of a few microseconds per sample.
+12-bit asynchronous SAR, 14 cycles at radix 1.8 with foreground weight calibration, 16 kS/s shared by eight channels (2 kS/s each; 32 kS/s for one channel in spike mode), ENOB ≥ 11 with seven low-noise comparator decisions, about 7.4 pJ per conversion (3.6 fJ/step), duty-cycled with a burst of a few microseconds per sample.
 
 </div>
 
@@ -154,7 +154,7 @@ Calibrating with the converter's own noise in the loop. A weight measured from a
 <div class="tbox tbox-tryit" markdown="1">
 <div class="tbox-title">Labs for this chapter</div>
 
-[Lab 8]({% link labs/lab08_sar.md %}) builds the SAR: bootstrapped sample-and-hold, monotonic CDAC, Verilog SAR logic, mixed-signal simulation and `adctest.py`. Before the transistor-level work, run `figsrc/ch18_figs.py` with your own unit size and comparator noise to see what ENOB to expect.
+[Lab 8]({% link labs/lab08_sar.md %}) puts the SAR together: it simulates the plain and the bootstrapped sampling switch in ngspice, models the redundant CDAC, the comparator's two noise modes and the calibration in Python, and measures both with `adctest.py`. The Verilog of this chapter is yours to add. Before the transistor-level work, run `figsrc/ch18_figs.py` with your own unit size and comparator noise to see what ENOB to expect.
 
 </div>
 
@@ -165,7 +165,7 @@ Calibrating with the converter's own noise in the loop. A weight measured from a
 
 - A SAR makes $$M \ge N$$ comparisons per conversion; at 16 kS/s there is time for a hundred times slower circuits, so the converter runs in bursts and sleeps.
 - Asynchronous timing removes the fast clock and adapts each cycle to its decision; it needs a metastability timeout.
-- Calibrated weights recover the small DAC (0.98 fF units) to 11.8 bits; a redundant radix-1.8 array with 14 cycles guarantees it for every die and tolerates noisy early decisions.
-- The energy is about 11.7 pJ per conversion, dominated by the comparator: 5.7 fJ/step and 0.19 µW for eight channels. The redundancy sets how many decisions may use the fast comparator mode: seven of fourteen.
+- Calibrated weights recover the small DAC (0.98 fF units) to 11.5 bits, the limit set by LSB/4 of comparator noise; a redundant radix-1.8 array with 14 cycles guarantees it for every die and tolerates noisy early decisions.
+- The energy is about 7.4 pJ per conversion, dominated by the comparator: 3.6 fJ/step and 0.12 µW for eight channels. The redundancy sets how many decisions may use the fast comparator mode: seven of fourteen.
 
 </div>

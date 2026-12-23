@@ -38,7 +38,7 @@ def enob_for(sig_u, radix, cycles, calibrated, seed):
     n = 4096
     f, m = bs.coherent_tone(37, 16e3, n)
     x = 0.95 * np.sin(2 * np.pi * m * np.arange(n) / n)
-    bits = sar(x, nom, act, noise=0.25 * NS / 4096 / 2, rng=rng)   # LSB/4 comparator noise
+    bits = sar(x, nom, act, noise=0.25 * nom.sum() / 4096, rng=rng)   # LSB/4 comparator noise, in units
     w = act if calibrated else nom.astype(float)
     y = (w[:, None] * bits).sum(axis=0)
     return bs.enob(bs.tone_metrics(y, m)["sndr"])
@@ -54,20 +54,20 @@ def fig():
         e = [np.median([enob_for(s, radix, cyc, cal, sd) for sd in range(6)]) for s in sig]
         a1.semilogx(sig * 100, e, "o" + ls, color=c, ms=3, label=lab)
     a1.axvline(1.24, color=MUTED, ls=":", lw=0.8)
-    a1.text(1.3, 8.2, "0.98 fF MIM", fontsize=6.5, color=MUTED)
+    a1.text(1.3, 8.2, "0.98 fF unit", fontsize=6.5, color=MUTED)
     a1.set_xlim(0.18, 3.5); a1.set_ylim(8, 12.2)
     a1.set_xticks([0.2, 0.5, 1, 2, 3]); a1.set_xticklabels(["0.2", "0.5", "1", "2", "3"])
     finish(a1, xlabel=r"Unit-capacitor mismatch $\sigma_u$ (%)", ylabel="ENOB (bits)", legend=True, loc="lower left")
     a1.legend(loc="lower left", fontsize=5.8)
     panel(a1, "a")
-    parts = [("comparator", 8.0, C4), ("CDAC switching", 0.84, C1), ("SAR logic", 1.5, C2),
-             ("sampler & clock", 0.5, C3), ("reference (avg.)", 0.84, C5)]
+    parts = [("comparator", 4.55, C4), ("SAR logic", 1.5, C2), ("CDAC switching", 0.84, C1),
+             ("sampler & clock", 0.5, C3)]
     left = 0.0
     for name, e, c in parts:
         a2.barh([0], [e], left=left, color=c, height=0.45, label=f"{name}: {e:g} pJ")
         left += e
     a2.text(left + 0.15, 0, f"{left:.1f} pJ", va="center", fontsize=7.5, color=GRAPHITE)
-    a2.set_xlim(0, 15); a2.set_ylim(-0.6, 1.6); a2.set_yticks([])
+    a2.set_xlim(0, 10); a2.set_ylim(-0.6, 1.6); a2.set_yticks([])
     finish(a2, xlabel="Energy per conversion (pJ)", legend=True, loc="upper left")
     a2.legend(loc="upper left", fontsize=6.0, ncol=2)
     panel(a2, "b")
@@ -80,6 +80,6 @@ if __name__ == "__main__":
         print(radix, cyc, "units", nom.tolist(), "sum", nom.sum())
         for cal in (False, True):
             print("  cal", cal, "ENOB at 1.24%%: %.2f" % np.median([enob_for(0.0124, radix, cyc, cal, sd) for sd in range(6)]))
-    tot = 8.0 + 0.84 + 1.5 + 0.5 + 0.84
+    tot = 4.55 + 1.5 + 0.84 + 0.5
     print("total %.2f pJ, FoM_W at ENOB 11: %.1f fJ/step; power at 16 kS/s %.3f uW" % (tot, tot / 2 ** 11 * 1e3, tot * 16e3 * 1e-6))
     fig()

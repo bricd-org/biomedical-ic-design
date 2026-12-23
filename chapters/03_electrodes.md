@@ -188,7 +188,7 @@ At 0.67 Hz the 4.7 nF is about 50 MΩ, so the test source is essentially 620 kΩ
 
 $$Z_\mathrm{in} \geq 4 \times 620\ \text{kΩ} = 2.48\ \text{MΩ}$$
 
-At 40 Hz the source is 500 kΩ and the requirement 2.0 MΩ. The low-frequency case sets the familiar rule: at least **2.5 MΩ** per input.
+At 40 Hz the source is 500 kΩ and the requirement 2.0 MΩ. The low-frequency case sets the familiar rule: at least **2.5 MΩ** per input. [Figure 3.8](#fig-3-8) shows what that costs with each electrode type.
 
 </div>
 

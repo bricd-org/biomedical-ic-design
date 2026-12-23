@@ -30,7 +30,7 @@ The questions a reviewer should ask of a biopotential front-end, collected from 
 - [ ] **Protection.** ESD on every pad, series resistance small enough for the noise budget, defibrillation protection off chip if required ([Chapter 12]({% link chapters/12_cmcontrol.md %})).
 - [ ] **RF filtering.** Input RC filters matched, so that they do not turn common mode into differential mode ([Chapter 12]({% link chapters/12_cmcontrol.md %})).
 - [ ] **Right-leg drive.** Output current limited for patient safety in normal and single-fault conditions; phase margin over the full range of body capacitance ([Chapter 12]({% link chapters/12_cmcontrol.md %})).
-- [ ] **Shields.** Driven, not grounded; a grounded shield costs tens of megohms of common-mode impedance ([Chapter 4]({% link chapters/04_interference.md %})).
+- [ ] **Shields.** Driven, not grounded; a grounded shield leaves only tens of megohms of common-mode impedance ([Chapter 4]({% link chapters/04_interference.md %})).
 - [ ] **Lead-off detection.** DC currents small enough not to disturb the signal, and their effect on the input offset checked ([Chapter 12]({% link chapters/12_cmcontrol.md %})).
 
 ## <span class="secnum">C.3</span>Converters

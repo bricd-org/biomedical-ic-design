@@ -53,7 +53,7 @@
     var noise = [['electrodes', el === 'wet' ? 0.34 : 1.20], ['LNA', lna], ['input resistors', 0.13], ['filter kT/C', 0.05], ['PGA', 0.02], ['ΔΣ', 0.006]]
       .map(function (n) { return [n[0], n[1] * n[1]]; });
     var pw = [['LNA', 1.2 * i], ['ΔΣ', mode === 'eeg' ? 1.9 : 0], ['PGA', 0.6], ['shared RLD, bias, LDOs', 0.6], ['servo', 0.33], ['choppers', 0.3],
-              ['boosting', 0.3], ['features', 0.3], ['filter', 0.05], ['SAR share', mode === 'emg' ? 0.023 : 0]];
+              ['boosting', 0.3], ['features', 0.3], ['filter', 0.05], ['SAR share', mode === 'emg' ? 0.015 : 0]];
     var vn2 = stack(BD.setup(q('[data-c="n"]')), noise, 2.25, '1.5² µV²');
     var p = stack(BD.setup(q('[data-c="p"]')), pw, 10, '10 µW');
     var vn = Math.sqrt(vn2);

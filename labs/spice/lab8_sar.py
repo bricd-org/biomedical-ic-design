@@ -6,15 +6,16 @@
 Part A (ngspice, SG13G2): the sampling front-end. One side of the differential input,
 0.6 V +- 0.25 V, is sampled onto 4 pF at 16 kS/s by (1) a plain 2/0.13 um NMOS switch driven to
 1.2 V and (2) the same NMOS bootstrapped as in Figure 15.1b (ideal steering switches, a 200 fF
-bootstrap capacitor). The held samples of a coherent 1.625 kHz tone are analysed with adctest.py:
+bootstrap capacitor). The held samples of a coherent 812.5 Hz tone are analysed with adctest.py:
 the plain switch's charge injection depends on the input, the bootstrapped switch's does not.
 
 Part B (Python): the converter of Chapter 18 -- 14 decisions with radix-1.8 weights built from
-unit MIM capacitors of about 1 fF (sigma_u = 1.22 %, from the PDK's 1 %.um matching), the
-differential kT/C noise of 4 pF per side, and a comparator with 61 uV of noise in its last three
-(low-noise) decisions and 0.6 mV in the others (Lab 7). Weights are read either as designed or
-after a foreground calibration that measures them. Reported: ENOB, DNL/INL and the Walden figure
-of merit with the 7.6 pJ per conversion of Chapter 18.
+unit capacitors of about 1 fF (sigma_u = 1.22 %, from the 1 %.um matching of Chapter 17), the
+differential kT/C noise of 4 pF per side, and a comparator with 61 uV of noise in its last (low-noise)
+decisions and 0.42 mV in the others (Lab 7); the number of low-noise decisions is swept. Weights are
+read either as designed or after a foreground calibration that measures them. Reported: ENOB, DNL/INL
+and the Walden figure of merit with the energies of Chapter 18 (7.4 pJ at the design point, seven
+low-noise decisions).
 """
 import argparse
 import os
@@ -89,7 +90,7 @@ def part_a():
 # ---------------------------------------------------------------- Part B: the behavioural converter
 NB, NCYC, RADIX = 12, 14, 1.8
 SIGMA_U = 0.0122
-SIG_LN, SIG_FAST, N_LN = 61e-6, 0.6e-3, 3
+SIG_LN, SIG_FAST, N_LN = 61e-6, 0.42e-3, 7
 VFS = 0.5                                      # +-0.5 V differential range
 KT_C = np.sqrt(2 * biosig.K_B * biosig.T_ROOM / CS)
 
@@ -131,7 +132,7 @@ def real_weights(w0, seed):
     return np.array(units) / np.sum(units) * w0.sum()
 
 
-E_LN, E_FAST, E_REST = 1.06e-12, 0.08e-12, 3.7e-12   # Lab 7 comparator modes; DAC, logic, sampler (Ch 18)
+E_LN, E_FAST, E_REST = 0.57e-12, 0.08e-12, 2.84e-12   # Lab 7 comparator modes; DAC, logic, sampler (Ch 18)
 
 
 def part_b(seeds=20):
@@ -143,7 +144,7 @@ def part_b(seeds=20):
     print(f"   weights (units): {' '.join(str(int(v)) for v in w0)}")
     red = [int(w0[:k].sum() - w0[k] + 1) for k in range(NCYC)]
     print(f"   redundancy per decision (LSB): {' '.join(str(v) for v in red)}")
-    print(f"   kT/C noise {KT_C*1e6:.0f} µVrms differential; comparator {SIG_LN*1e6:.0f} µV low-noise, {SIG_FAST*1e3:.1f} mV fast")
+    print(f"   kT/C noise {KT_C*1e6:.0f} µVrms differential; comparator {SIG_LN*1e6:.0f} µV low-noise, {SIG_FAST*1e3:.2f} mV fast")
     print("   low-noise decisions   median ENOB (designed / calibrated weights)   energy per conversion   Walden FoM")
     sweep = {}
     for n_ln in (3, 5, 7, NCYC):

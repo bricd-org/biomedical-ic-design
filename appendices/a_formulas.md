@@ -252,7 +252,7 @@ $$
 **Input-referred noise of an integrating comparator (weak inversion)**
 
 $$
-\sigma_v = 2\,nU_T\sqrt{\frac{q}{Q_\mathrm{int}}} = \sqrt{\frac{kT}{C_\mathrm{L}}\cdot\frac{4n^2U_T}{\Delta V}}, \qquad Q_\mathrm{int} = C_\mathrm{L}\Delta V
+\sigma_v = \sqrt2\,nU_T\sqrt{\frac{q}{Q_\mathrm{int}}} = \sqrt{\frac{kT}{C_\mathrm{L}}\cdot\frac{2n^2U_T}{\Delta V}}, \qquad Q_\mathrm{int} = C_\mathrm{L}\Delta V
 $$
 
 ### [17. Capacitive DACs and References]({% link chapters/17_cdac.md %})
@@ -276,7 +276,7 @@ $$
 **Peak SQNR of an order-\(L\) modulator (linear model)**
 
 $$
-\mathrm{SQNR}_{L} \approx 6.02N + 1.76 - 10\log_{10}\!\frac{\pi^{2L}}{2L+1} + (20L+10)\log_{10}\mathrm{OSR}\ \mathrm{dB}
+\mathrm{SQNR}_{L} \approx 20\log_{10}(2^N - 1) + 1.76 - 10\log_{10}\!\frac{\pi^{2L}}{2L+1} + (20L+10)\log_{10}\mathrm{OSR}\ \mathrm{dB}
 $$
 
 **Error of a second-order incremental converter**

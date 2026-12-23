@@ -125,7 +125,7 @@ Spike recording is an optional mode for Open-BioAFE: its 7 kHz bandwidth and 20 
 
 <figure id="fig-2-5">
   <img src="{{ '/assets/figs/ch02_map.svg' | relative_url }}" style="width:720px" alt="Amplitude versus frequency map of biopotentials, with the electrode offset above and the noise target below">
-  <figcaption><span class="capnum">Figure 2.5.</span> <strong>The front-end has to cover all of these boxes at once.</strong> Each biopotential of Table 2.1 as a box in amplitude and frequency. The electrode DC offset (top left) is a hundred times larger than any signal, and the Open-BioAFE noise target (dashed) sits below the smallest EEG.</figcaption>
+  <figcaption><span class="capnum">Figure 2.5.</span> <strong>The front-end has to cover all of these boxes at once.</strong> Each biopotential of Table 2.1 as a box in amplitude and frequency. The electrode DC offset (top left) is some sixty times larger than the largest signal, and the Open-BioAFE noise target (dashed) sits below the smallest EEG.</figcaption>
 </figure>
 
 Two numbers in the figure dominate the design. The largest voltage at the input is not a signal at all but the **electrode offset**, up to ±300 mV ([Chapter 3]({% link chapters/03_electrodes.md %})). The smallest is the **noise target**, 1.5 µVrms. The ratio between the largest input you must accept and the noise floor is the **dynamic range**, and it sets the number of bits. An ideal $$N$$-bit converter driven by a full-scale sine has a signal-to-quantisation-noise ratio of

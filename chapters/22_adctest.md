@@ -137,7 +137,7 @@ Testing a ΔΣ modulator's output with a plain Hann window and a short record. T
 
 </div>
 
-**Read with this chapter.** Pelgrom {% include cite.html keys="pelgrom" %} (characterisation of converters), Schreier, Temes and Pavan {% include cite.html keys="schreier" %} (measuring ΔΣ modulators).
+**Read with this chapter.** Pelgrom {% include cite.html keys="pelgrom" %} (characterisation of converters), Pavan, Schreier and Temes {% include cite.html keys="schreier" %} (measuring ΔΣ modulators).
 
 <div class="tbox tbox-takeaways" markdown="1">
 <div class="tbox-title">Key takeaways</div>

@@ -17,7 +17,7 @@
   <p class="bd-caption" data-o="cap"></p>
   <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
     <li><b>Walk along the arc.</b> At the start (tetrapolar, f<sub>c</sub> 30 kHz, excitation 50 kHz) the tissue reads 42.3 Ω, −12.0°, the chapter's 42 Ω at −12°. Slide excitation frequency down to 1 kHz: 58.7 Ω, close to R<sub>0</sub>, as the current flows around the cells; up to 1 MHz: 31.4 Ω, close to R<sub>∞</sub>, as it passes through the membranes too.</li>
-    <li><b>Measure with two electrodes.</b> Back at 50 kHz, click bipolar, wet: measured jumps to 2041 Ω at −0.2°, the tissue's 42 Ω plus about 2 kΩ of electrodes; bipolar, dry reads 10041 Ω. The I output grows from 414 µV to 20.4 mV while Q stays at 88 µV: the tissue is now 2 % of the reading, which is why the tetrapolar pair exists.</li>
+    <li><b>Measure with two electrodes.</b> Back at 50 kHz, click bipolar, wet: measured jumps to 2047 Ω at −4.0°, the tissue's 42 Ω plus about 2 kΩ of electrodes; bipolar, dry reads 10134 Ω at −7.7°. With wet electrodes the I output grows from 414 µV to 20.4 mV and Q from 88 µV to 1.4 mV, most of it from the electrodes' own capacitance: the tissue is now 2 % of I and 6 % of Q, which is why the tetrapolar pair exists.</li>
     <li><b>Change the spread of cells.</b> Back on tetrapolar, slide dispersion α from 0.70 to 1.00: the arc rounds out into a semicircle and the tissue reads 40.2 Ω at −19.2°. Lower it to 0.50 and the arc flattens, its centre sinking below the real axis: 43.2 Ω at −8.1°, as a wider spread of cell sizes smears the transition over more frequencies.</li>
   </ol></div>
   <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>With the tetrapolar defaults, at which excitation frequency does the Q output of the I/Q demodulator, the reactive part, carry the most signal?</p>
@@ -51,8 +51,10 @@
   }
   function draw() {
     var r0 = S.r0, ri = Math.min(S.ri, S.r0 - 1), fc = S.fc, a = S.al, f0 = S.f;
-    var ze = cfg === 'wet' ? 1000 : cfg === 'dry' ? 5000 : 0;        // per electrode at tens of kHz (Chapter 28)
-    var z = cole(f0, r0, ri, fc, a), zm = [z[0] + 2 * ze, z[1]];
+    // one electrode, Chapter 3's model as in biosig.z_electrode(): Rs in series with Rp parallel to Cp
+    var el = cfg === 'wet' ? [1e3, 51e3, 47e-9] : cfg === 'dry' ? [5e3, 1e6, 4.7e-9] : null, ze = [0, 0];
+    if (el) { var wt = 2 * Math.PI * f0 * el[1] * el[2]; ze = [el[0] + el[1] / (1 + wt * wt), -el[1] * wt / (1 + wt * wt)]; }
+    var z = cole(f0, r0, ri, fc, a), zm = [z[0] + 2 * ze[0], z[1] + 2 * ze[1]];
     var d = BD.setup(q('[data-c="ny"]')), span = r0 * 1.15;
     var f = BD.frame(d, { x: [0, span], y: [0, span * 0.55], xt: [[0, '0'], [Math.round(r0 / 2), String(Math.round(r0 / 2))], [r0, String(r0)]], yt: [[0, '0'], [Math.round(r0 / 4), String(Math.round(r0 / 4))]], pad: { l: 36 } });
     var xs = [], ys = [];
@@ -75,7 +77,7 @@
     q('[data-o="iq"]').textContent = BD.eng(vi) + 'V, ' + BD.eng(vq) + 'V';
     q('[data-o="cap"]').innerHTML = (cfg === 'tetra'
       ? 'Tetrapolar: the outer pair carries the current and the inner pair senses with no current in its electrodes, so the demodulator sees the tissue alone. '
-      : 'Bipolar: the same two electrodes carry the current and sense, so their impedance, about ' + (2 * ze / 1000).toFixed(0) + ' kΩ for the pair, adds to the ' + mag.toFixed(0) + ' Ω of tissue and buries it. ') +
+      : 'Bipolar: the same two electrodes carry the current and sense, so their impedance, about ' + (2 * Math.hypot(ze[0], ze[1]) / 1000).toFixed(1) + ' kΩ for the pair, adds to the ' + mag.toFixed(0) + ' Ω of tissue and buries it. ') +
       'The arc runs from R<sub>0</sub> at low frequency to R<sub>∞</sub> at high frequency; α < 1 flattens it below the real axis. The reactance, and with it the Q output, is largest at f<sub>c</sub>, the top of the arc; the phase peaks higher, at f<sub>c</sub>(R<sub>0</sub>/R<sub>∞</sub>)<sup>1/2α</sup> = ' + BD.eng(fc * Math.pow(r0 / ri, 1 / (2 * a))) + 'Hz here.';
   }
   BD.observe(root, draw);

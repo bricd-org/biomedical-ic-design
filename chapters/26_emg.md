@@ -60,11 +60,11 @@ $$
 
 $$T$$ is a **dead band**: a sign change counts only if its step exceeds $$T$$, so that noise around zero does not register as frequency. RMS is the textbook envelope, but MAV carries the same information without a multiplier: for a Gaussian-like signal $$\mathrm{RMS} = \sqrt{\pi/2}\,\mathrm{MAV} = 1.25\,\mathrm{MAV}$$ (1.26 in the contraction below).
 
-[Figure 26.1](#fig-26-1) runs the features over `biosig.emg()`: two contractions of 1 mV peak plus the 3.4 µVrms of input noise of [Worked Example 13.3]({% link chapters/13_sampling.md %}), quantised to 12 bits over ±5 mV, in 200 ms windows every 50 ms. From rest to contraction MAV rises thirtyfold, from 8.3 to 248 µV, and WL with it. ZC follows frequency instead: 96 per window in the contraction, as many as a 240 Hz tone would give. With a 20 µV dead band ZC and SSC fall to 10 and 6 at rest; without it they rise to 112 and 125, because the converter's mid-rise codes are never zero and the noise flips the sign of a near-zero input at random. The "frequency" features would then read higher at rest than in the contraction.
+[Figure 26.1](#fig-26-1) runs the features over `biosig.emg()`: two contractions of 1 mV peak plus the 3.4 µVrms of input noise of [Worked Example 13.3]({% link chapters/13_sampling.md %}), quantised to 12 bits over the EMG-mode range of ±6.25 mV, in 200 ms windows every 50 ms. From rest to contraction MAV rises thirtyfold, from 8.2 to 248 µV, and WL with it. ZC follows frequency instead: 96 per window in the contraction, as many as a 240 Hz tone would give. With a 20 µV dead band ZC and SSC fall to 14 and 9 at rest; without it they rise to 112 and 138, because the converter's mid-rise codes are never zero and the noise flips the sign of a near-zero input at random. The "frequency" features would then read higher at rest than in the contraction.
 
 <figure id="fig-26-1">
   <img src="{{ '/assets/figs/ch26_features.svg' | relative_url }}" style="width:720px" alt="Synthetic surface EMG with two contractions and its RMS envelope over 200 ms windows, and the four time-domain features per window, with zero crossings shown with and without a dead band">
-  <figcaption><span class="capnum">Figure 26.1.</span> <strong>Amplitude features follow force; frequency features need a dead band.</strong> (a) Two contractions from <code>biosig.emg()</code> with 3.4 µVrms of noise, quantised to 12 bits over ±5 mV, and the RMS envelope over 200 ms windows that advance by 50 ms (one window and its successor shaded). (b) MAV, WL, ZC and SSC per window, each divided by its maximum; ZC and SSC use a 20 µV dead band. Without it (dashed) ZC counts noise at rest and reads higher there than in the contraction. Computed in <code>figsrc/ch26_figs.py</code>.</figcaption>
+  <figcaption><span class="capnum">Figure 26.1.</span> <strong>Amplitude features follow force; frequency features need a dead band.</strong> (a) Two contractions from <code>biosig.emg()</code> with 3.4 µVrms of noise, quantised to 12 bits over ±6.25 mV, and the RMS envelope over 200 ms windows that advance by 50 ms (one window and its successor shaded). (b) MAV, WL, ZC and SSC per window, each divided by its maximum; ZC and SSC use a 20 µV dead band. Without it (dashed) ZC counts noise at rest and reads higher there than in the contraction. Computed in <code>figsrc/ch26_figs.py</code>.</figcaption>
 </figure>
 
 Frequency-domain features (median and mean frequency of the spectrum) track muscle fatigue, which shifts the spectrum downwards during a sustained contraction.
@@ -76,10 +76,10 @@ Each hand gesture activates a different combination of forearm muscles, so the p
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example 26.1 · How many bits does gesture recognition need?</div>
 
-`figsrc/ch26_figs.py` generates synthetic 8-channel EMG for five gestures, each a fixed pattern of channel amplitudes (0.03–0.6 mVrms) with trial-to-trial variation of ±25 % per channel and ±30 % overall, plus 3 µVrms of noise. It computes the four features per channel over 200 ms and trains a linear discriminant on 40 trials per gesture ([Figure 26.2](#fig-26-2)). Over the EMG-mode range of ±5 mV:
+`figsrc/ch26_figs.py` generates synthetic 8-channel EMG for five gestures, each a fixed pattern of channel amplitudes (0.03–0.6 mVrms) with trial-to-trial variation of ±25 % per channel and ±30 % overall, plus 3 µVrms of noise. It computes the four features per channel over 200 ms and trains a linear discriminant on 40 trials per gesture ([Figure 26.2](#fig-26-2)). Over the EMG-mode range of ±6.25 mV:
 
 - with **5 bits or more**, accuracy is 100 % at 500, 1000 and 2000 S/s;
-- with 4 bits, 98–99.5 %; with 3 bits, 57–66 %, against 20 % chance.
+- with 4 bits, 92–96 %; with 3 bits, 44–51 %, against 20 % chance.
 
 The synthetic gestures are well separated by construction. Real recordings, with dozens of gestures, electrode shift and fatigue, are much harder, and NinaPro results depend more on the number of channels, the electrode placement and the training data than on the converter. The design point stands: gesture recognition uses only a handful of bits, and sample rates well below 2 kS/s.
 
@@ -87,7 +87,7 @@ The synthetic gestures are well separated by construction. Real recordings, with
 
 <figure id="fig-26-2">
   <img src="{{ '/assets/figs/ch26_emg.svg' | relative_url }}" style="width:720px" alt="Synthetic surface EMG for three gestures with its mean-absolute-value envelope, and gesture classification accuracy versus ADC bits for three sample rates">
-  <figcaption><span class="capnum">Figure 26.2.</span> <strong>Gesture recognition reads amplitude patterns, not fine detail.</strong> (a) One channel of synthetic surface EMG for three successive gestures and its mean absolute value over 200 ms windows. (b) Accuracy of a linear discriminant on MAV, WL, ZC and SSC from eight channels against ADC bits over ±5 mV, at three sample rates, for five synthetic gestures. Computed in <code>figsrc/ch26_figs.py</code>.</figcaption>
+  <figcaption><span class="capnum">Figure 26.2.</span> <strong>Gesture recognition reads amplitude patterns, not fine detail.</strong> (a) One channel of synthetic surface EMG for three successive gestures and its mean absolute value over 200 ms windows. (b) Accuracy of a linear discriminant on MAV, WL, ZC and SSC from eight channels against ADC bits over ±6.25 mV, at three sample rates, for five synthetic gestures. Computed in <code>figsrc/ch26_figs.py</code>.</figcaption>
 </figure>
 
 ## <span class="secnum">26.3</span>Windows, latency and the feature engine {#feature-engine}
@@ -249,7 +249,7 @@ Testing a gesture classifier on trials recorded in the same session as its train
 <div class="tbox-title">Key takeaways</div>
 
 - EMG is read through its envelope: MAV, WL, ZC and SSC over 100–250 ms windows; ZC and SSC need a dead band, or noise at rest reads as frequency.
-- In a synthetic five-gesture study a linear discriminant reaches 100 % with 5 bits over ±5 mV at 500–2000 S/s; real recordings depend more on channels and placement than on bits.
+- In a synthetic five-gesture study a linear discriminant reaches 100 % with 5 bits over ±6.25 mV at 500–2000 S/s; real recordings depend more on channels and placement than on bits.
 - A 200 ms window every 50 ms gives 20 decisions per second, about 125 ms of delay and 5.5 % envelope noise. The engine needs 11 additions or compares per sample, about 0.2 µW for eight channels, and cuts 192 kb/s to 2.6–10 kb/s, or 60 b/s of class labels.
 - Estimate spike noise as $$\operatorname{median}\lvert x\rvert/0.6745$$, not the standard deviation; a threshold at $$k\hat\sigma$$ gives about $$f_\mathrm{s}Q(k)$$ false alarms per second, 0.9 at 4σ and 0.1 at 4.5σ at 30 kS/s.
 - The nonlinear energy operator $$x[n]^2 - x[n-1]x[n+1]$$ costs two multiplications per sample, but at 30 kS/s it needs a lag of about five samples to match an amplitude threshold; its strength is ignoring slow LFP and drift.

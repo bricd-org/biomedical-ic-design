@@ -61,7 +61,7 @@ The exact averages depend on conventions, such as whether the sampling phase is 
 
 With 4 pF per side and 4096 units, $$C_u = 0.98$$ fF. With $$V_\mathrm{ref} = 1$$ V and the $$V_\mathrm{cm}$$-based scheme, each conversion costs $$853 \times 0.98\ \text{fF} \times 1\ \text{V}^2 = 0.84$$ pJ, 13 nW at 16 kS/s. The conventional scheme would cost 4.7 pJ.
 
-Compare with the comparator's 4 pJ per conversion ([Chapter 16]({% link chapters/16_comparators.md %})): with an efficient switching scheme, the DAC is no longer the largest consumer.
+Compare with the comparator's 4.6 pJ per conversion ([Chapter 16]({% link chapters/16_comparators.md %})): with an efficient switching scheme, the DAC is no longer the largest consumer.
 
 </div>
 
@@ -100,7 +100,7 @@ The resolution is to keep the small array and correct its errors digitally: redu
 
 ## <span class="secnum">17.4</span>Capacitors in SG13G2
 
-SG13G2 offers two kinds of capacitor. **MIM** capacitors are a dielectric layer between two dedicated metal plates near the top of the stack: 1.5 fF/µm², 1 %·µm matching, low parasitic capacitance to the substrate, but a minimum size: the PDK's `cmim` cell is at least 1.14 × 1.14 µm², about 1.95 fF ([Lab 14]({% link labs/lab14_layout.md %})). A 1 fF unit is therefore below what can be drawn as MIM: it must be a MOM capacitor, or the array must use 1.95 fF units and 8 pF per side, which doubles the switching energy and halves the mismatch. **MOM** capacitors are interdigitated fingers in the ordinary metal layers (the `cap_cmom` models): they can be made far smaller, down to a fraction of a femtofarad, at lower density and with matching that must be taken from the PDK's statistical models and from layout care.
+SG13G2 offers two kinds of capacitor. **MIM** capacitors are a dielectric layer between two dedicated metal plates near the top of the stack: 1.5 fF/µm², 1 %·µm matching, low parasitic capacitance to the substrate, but a minimum size: the PDK's `cmim` cell is at least 1.14 × 1.14 µm², about 1.95 fF ([Lab 14]({% link labs/lab14_layout.md %})). A 1 fF unit is therefore below what can be drawn as MIM: it must be a MOM capacitor, or the array must use 1.95 fF units and 8 pF per side, which doubles the switching energy and reduces each unit's mismatch by √2, from 1.24 % to 0.88 %. **MOM** capacitors are interdigitated fingers in the ordinary metal layers (the `cap_cmom` models): they can be made far smaller, down to a fraction of a femtofarad, at lower density and with matching that must be taken from the PDK's statistical models and from layout care.
 
 Whichever is used, the layout decides the matching as much as the device does:
 
@@ -128,7 +128,7 @@ Use a binary array of about 1 fF units, 4 pF per side, sized by noise and leakag
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Open-BioAFE target</div>
 
-12-bit binary CDAC, about 1 fF MOM units (the smallest MIM cell, 1.95 fF, would double the array to 8 pF per side), 4 pF per side, $$V_\mathrm{cm}$$-based switching (0.84 pJ per conversion), common-centroid layout with dummies, redundancy and foreground calibration in the SAR logic. Reference: bandgap and low-power buffer (average current about 13 nA) with an off-chip 1 µF decoupling capacitor on the reference pin.
+12-bit CDAC with the radix-1.8 weights of [Chapter 18]({% link chapters/18_sar.md %}), about 1 fF MOM units (the smallest MIM cell, 1.95 fF, would double the array to 8 pF per side), 4 pF per side, $$V_\mathrm{cm}$$-based switching (0.84 pJ per conversion), common-centroid layout with dummies, redundancy and foreground calibration in the SAR logic. Reference: bandgap and low-power buffer (average current about 13 nA) with an off-chip 1 µF decoupling capacitor on the reference pin.
 
 </div>
 
@@ -142,7 +142,7 @@ Forgetting the top plate's parasitic capacitance. It does not add to the weights
 <div class="tbox tbox-tryit" markdown="1">
 <div class="tbox-title">Try it in Python</div>
 
-Add the merged-capacitor scheme to `energy()` in `figsrc/ch17_figs.py`, and add a top-plate parasitic of 20 % of the array to see how the full-scale step shrinks. Then combine `biosig.cdac_weights()` with a unit of 0.98 fF in SG13G2 MIM ($$\sigma_u = 1.24$$ %) and count the missing codes.
+Add the merged-capacitor scheme to `energy()` in `figsrc/ch17_figs.py`, and add a top-plate parasitic of 20 % of the array to see how the full-scale step shrinks. Then combine `biosig.cdac_weights()` with a unit of 0.98 fF at the MIM matching of 1 %·µm ($$\sigma_u = 1.24$$ %) and count the missing codes.
 
 </div>
 

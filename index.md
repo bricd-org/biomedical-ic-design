@@ -51,7 +51,7 @@ Every wearable ECG patch, EEG headset, prosthetic-control armband and neural imp
 
 ## Hands-on labs
 
-Fifteen labs in three tracks use only free tools: Python for signal and system models, Xschem and ngspice for SG13G2 circuits, and KLayout for layout. They are listed on the [Hands-On Labs]({% link labs.md %}) page; the scripts live in [`labs/python/`](https://github.com/bricd-org/biomedical-ic-design/tree/main/labs/python).
+Fifteen labs in three tracks use only free tools: Python for signal and system models, Xschem and ngspice for SG13G2 circuits, and KLayout for layout. They are listed on the [Hands-On Labs]({% link labs.md %}) page; the scripts live in [`labs/python/`](https://github.com/bricd-org/biomedical-ic-design/tree/main/labs/python) and [`labs/spice/`](https://github.com/bricd-org/biomedical-ic-design/tree/main/labs/spice).
 
 ## About
 

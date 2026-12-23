@@ -56,10 +56,12 @@ Compared with a full-scale sine, this gives the classical result:
 <div class="tbox-title">Key equation · Peak SQNR of an order-\(L\) modulator (linear model)</div>
 
 $$
-\mathrm{SQNR}_{L} \approx 6.02N + 1.76 - 10\log_{10}\!\frac{\pi^{2L}}{2L+1} + (20L+10)\log_{10}\mathrm{OSR}\ \mathrm{dB}
+\mathrm{SQNR}_{L} \approx 20\log_{10}(2^N - 1) + 1.76 - 10\log_{10}\!\frac{\pi^{2L}}{2L+1} + (20L+10)\log_{10}\mathrm{OSR}\ \mathrm{dB}
 $$
 
 </div>
+
+The $$2^N$$ output levels of the quantiser span full scale, so its step is full scale divided by $$2^N - 1$$. With many bits the first term is the familiar $$6.02N$$; with one bit it is zero.
 
 <figure id="fig-19-2">
   <img src="{{ '/assets/figs/ch19_ntf.svg' | relative_url }}" style="width:720px" alt="Magnitude of first-, second- and third-order noise transfer functions and of a synthesised third-order NTF, and the output spectrum of a second-order modulator">
@@ -71,11 +73,11 @@ $$
 
 With a 1-bit quantiser ($$N = 1$$, output levels ±1) and an OSR of 128, the formula gives, for a full-scale input,
 
-$$\mathrm{SQNR}_1 = 7.78 - 5.17 + 30\log_{10}128 = 65.8\ \text{dB}, \qquad \mathrm{SQNR}_2 = 7.78 - 12.9 + 50\log_{10}128 = 100.2\ \text{dB}.$$
+$$\mathrm{SQNR}_1 = 1.76 - 5.17 + 30\log_{10}128 = 59.8\ \text{dB}, \qquad \mathrm{SQNR}_2 = 1.76 - 12.9 + 50\log_{10}128 = 94.2\ \text{dB}.$$
 
-At a realistic −6 dBFS the predictions are 59.8 and 94.2 dB. The simulated modulators give **55.5 and 84.9 dB**.
+At a realistic −6 dBFS the predictions are 53.8 and 88.2 dB. The simulated modulators give **55.5 and 84.9 dB**.
 
-The second-order loop falls 9 dB short, and the reason is the 1-bit quantiser. The model assumes an error bounded by ±½ LSB with power $$\Delta^2/12 = 1/3$$. In the loop, the quantiser's input swings to about ±4, so its error is larger (the simulated error power is 0.55, 2 dB more), and the loop settles at an *effective quantiser gain* of about 0.63, which lifts the in-band shaped noise by another $$20\log_{10}(1/0.63) = 4$$ dB. The error is also not white. The formula is a good guide to slopes and trends; the numbers you design with come from simulation.
+The second-order loop falls about 3 dB short, and the reason is the 1-bit quantiser. The model assumes a quantiser with a gain of one and an error bounded by ±½ LSB, with power $$\Delta^2/12 = 1/3$$. A 1-bit quantiser has no fixed gain: its output is ±1 however large its input is. In the second-order loop that input swings to about ±4, and the quantiser behaves like an *effective gain* of about 0.63 plus an error of about the assumed power (0.31). A gain below one weakens the loop and lifts the in-band shaped noise by $$20\log_{10}(1/0.63) = 4$$ dB, close to what the simulation shows. In the first-order loop the input stays within ±1.5, the effective gain is slightly above one, and the simulation lands on the formula or a few decibels above it. The error is also not white. The formula is a good guide to slopes and trends; the numbers you design with come from simulation.
 
 </div>
 
@@ -129,7 +131,7 @@ Run that loop at the 38.4 kHz an OSR of 128 implies for a 150 Hz band and the li
 
 </div>
 
-Three remedies exist, and Open-BioAFE uses all of them. Higher-order loops have busier internal states and much weaker tones. **Dither**, a small random signal added at the quantiser input, breaks the patterns; added there, it is shaped by the NTF exactly like the quantisation noise, so it costs little in band ([Figure 19.4](#fig-19-4)a). And the incremental converter of section 19.5 resets the loop before every conversion, so no pattern can build up over time.
+Three remedies exist, and Open-BioAFE uses the first and the third. Higher-order loops have busier internal states and much weaker tones. **Dither**, a small random signal added at the quantiser input, breaks the patterns; added there, it is shaped by the NTF exactly like the quantisation noise, so it costs little in band ([Figure 19.4](#fig-19-4)a). And the incremental converter of section 19.5 resets the loop before every conversion, so no pattern can build up over time.
 
 ## <span class="secnum">19.4</span>NTF synthesis
 
@@ -200,7 +202,7 @@ ECG/EEG converter: second-order incremental ΔΣ, 1-bit quantiser, $$M = 1024$$ 
 <div class="tbox tbox-pitfall" markdown="1">
 <div class="tbox-title">Common pitfall</div>
 
-Do not judge a modulator by the linear-model formula, or by a short simulation with a plain Hann window. The formula ignores the 1-bit quantiser's effective gain (9 dB optimistic for the second-order loop here). A Hann window's sidelobes leak the strongly shaped out-of-band noise of a third- or fourth-order loop back into the band and cap the measured SQNR near 100 dB; `biosig.dsm_sqnr()` uses a Hann² window for that reason. Simulate at several amplitudes too: a loop that is fine at −6 dBFS may be unstable at −3 dBFS.
+Do not judge a modulator by the linear-model formula, or by a short simulation with a plain Hann window. The formula ignores the 1-bit quantiser's effective gain (3 dB optimistic for the second-order loop here, and more for higher orders). A Hann window's sidelobes leak the strongly shaped out-of-band noise of a third- or fourth-order loop back into the band and cap the measured SQNR near 100 dB; `biosig.dsm_sqnr()` uses a Hann² window for that reason. Simulate at several amplitudes too: a loop that is fine at −6 dBFS may be unstable at −3 dBFS.
 
 </div>
 
@@ -211,13 +213,13 @@ Do not judge a modulator by the linear-model formula, or by a short simulation w
 
 </div>
 
-**Read with this chapter.** Schreier, Temes and Pavan {% include cite.html keys="schreier" %} for the theory, stability and incremental converters, python-deltasigma {% include cite.html keys="pydeltasigma" %} for the toolbox.
+**Read with this chapter.** Pavan, Schreier and Temes {% include cite.html keys="schreier" %} for the theory, stability and incremental converters, python-deltasigma {% include cite.html keys="pydeltasigma" %} for the toolbox.
 
 <div class="tbox tbox-takeaways" markdown="1">
 <div class="tbox-title">Key takeaways</div>
 
 - A ΔΣ loop passes the signal (STF) and high-pass filters the quantisation error (NTF); an order-$$L$$ loop shapes the noise as $$(2\pi f/f_\mathrm{s})^{2L}$$ in band and gains $$6L + 3$$ dB per octave of OSR.
-- The linear model gives the slopes; simulation gives the numbers. A 1-bit second-order loop at OSR 128 reaches 85 dB at −6 dBFS, 9 dB below the formula.
+- The linear model gives the slopes; simulation gives the numbers. A 1-bit second-order loop at OSR 128 reaches 85 dB at −6 dBFS, 3 dB below the formula.
 - 1-bit loops above second order need $$\lVert\mathrm{NTF}\rVert_\infty \le 1.5$$ (Lee criterion) and accept a smaller input; spreading the zeros across the band gains up to 11 dB.
 - DC inputs make idle tones; with an ECG baseline they land in band. Higher order, dither at the quantiser and reset all cure them.
 - An incremental converter resets every conversion; second order gains two bits per doubling of M and reaches 16.5 bits at M = 1024, a 512 kHz clock at 500 S/s.

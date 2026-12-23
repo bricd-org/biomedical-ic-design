@@ -54,7 +54,7 @@ The gain is 0.6 dB below $$C_1/C_2$$ because of the input devices' gate capacita
 
 1. Which pseudo-resistor would you use for EEG (0.5 Hz corner) and which for ECG (0.05 Hz)? What happens to each corner on the body (37 °C) and in a hot car (85 °C)? Rerun with `.temp 85`.
 2. Why does the noise gain $$(C_1 + C_2 + C_\mathrm{in})/C_1$$, with $$C_\mathrm{in}$$ the input devices' gate capacitance, punish large input devices, and where is the optimum area? Sweep `WIN` and compare with Chapter 8's 6200 µm².
-3. The NEF stays near 4, twice the weak-inversion limit of 1.73. Which devices besides the input pair contribute, and what would you change to approach the limit? (Hint: compare their gm/I with the input pair's.)
+3. The NEF stays near 4, more than twice the weak-inversion limit of 1.73. Which devices besides the input pair contribute, and what would you change to approach the limit? (Hint: compare their gm/I with the input pair's.)
 4. Run `--input lv`. How large is the offset between the OTA's inputs, and why does chopping, with the signal at 4 kHz at the OTA's input, let the thin-oxide devices back in ([Chapter 10]({% link chapters/10_dsl.md %}))?
 5. Replace the ideal cascode bias sources with transistor bias circuits and check that the operating point still holds at all four currents.
 6. How much of the 1.5 µVrms EEG budget does your unchopped LNA use, and what does that tell you about [Lab 5]({% link labs/lab05_chopper.md %})?

@@ -125,7 +125,7 @@ Run `figsrc/ch21_figs.py` on an EEG from `biosig.eeg()` instead of the ECG, and 
 
 </div>
 
-**Read with this chapter.** Murmann {% include cite.html keys="murmannsurvey" %} for the survey, Yazicioglu, Van Hoof and Puers {% include cite.html keys="yazicioglubook" %} for biopotential readout architectures, Schreier, Temes and Pavan {% include cite.html keys="schreier" %} for VCO-based quantisers in ΔΣ loops.
+**Read with this chapter.** Murmann {% include cite.html keys="murmannsurvey" %} for the survey, Yazicioglu, Van Hoof and Puers {% include cite.html keys="yazicioglubook" %} for biopotential readout architectures, Pavan, Schreier and Temes {% include cite.html keys="schreier" %} for VCO-based quantisers in ΔΣ loops.
 
 <div class="tbox tbox-takeaways" markdown="1">
 <div class="tbox-title">Key takeaways</div>

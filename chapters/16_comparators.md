@@ -54,25 +54,25 @@ In a SAR this matters much less than it seems. The comparator compares every bit
 
 ## <span class="secnum">16.3</span>Noise
 
-Comparator noise does not shift the curve; it blurs every decision. For an integrating comparator with a weak-inversion input pair, the noise and signal can be compared as charges. During the integration phase each input device delivers a charge $$Q_\mathrm{int}$$ with shot-noise variance $$2qQ_\mathrm{int}$$, while the input difference changes the charges by $$g_\mathrm{m}V_\mathrm{in}T = V_\mathrm{in}Q_\mathrm{int}/(nU_T)$$. Comparing the two:
+Comparator noise does not shift the curve; it blurs every decision. For an integrating comparator with a weak-inversion input pair, the noise and signal can be compared as charges. During the integration phase each input device delivers a charge $$Q_\mathrm{int}$$ with shot-noise variance $$qQ_\mathrm{int}$$ (the variance of $$Q_\mathrm{int}/q$$ independent electrons), so the difference of the two charges has a variance of $$2qQ_\mathrm{int}$$. An input difference changes that charge difference by $$g_\mathrm{m}V_\mathrm{in}T = V_\mathrm{in}Q_\mathrm{int}/(nU_T)$$. Comparing the two:
 
 <div class="tbox tbox-keyeq" markdown="1">
 <div class="tbox-title">Key equation · Input-referred noise of an integrating comparator (weak inversion)</div>
 
 $$
-\sigma_v = 2\,nU_T\sqrt{\frac{q}{Q_\mathrm{int}}} = \sqrt{\frac{kT}{C_\mathrm{L}}\cdot\frac{4n^2U_T}{\Delta V}}, \qquad Q_\mathrm{int} = C_\mathrm{L}\Delta V
+\sigma_v = \sqrt2\,nU_T\sqrt{\frac{q}{Q_\mathrm{int}}} = \sqrt{\frac{kT}{C_\mathrm{L}}\cdot\frac{2n^2U_T}{\Delta V}}, \qquad Q_\mathrm{int} = C_\mathrm{L}\Delta V
 $$
 
 </div>
 
-The second form uses the load capacitance $$C_\mathrm{L}$$ that the input pair discharges by $$\Delta V$$. The noise is a $$kT/C$$ term, scaled by $$4n^2U_T/\Delta V$$. Lower noise means more charge per decision, which means more energy.
+The second form uses the load capacitance $$C_\mathrm{L}$$ that the input pair discharges by $$\Delta V$$. The noise is a $$kT/C$$ term, scaled by $$2n^2U_T/\Delta V$$. Lower noise means more charge per decision, which means more energy.
 
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example 16.1 · Noise and energy of the 12-bit comparator</div>
 
-Aim for $$\sigma_v \le$$ LSB/4 = 61 µV, so that noise adds less than 0.1 bit of error. With $$n = 1.22$$, the input pair must integrate $$Q_\mathrm{int} = q(2nU_T/\sigma_v)^2 = 171$$ fC per device ([Figure 16.2](#fig-16-2)a). Discharging the integration nodes by 0.5 V, that is $$C_\mathrm{L} = 342$$ fF.
+Aim for $$\sigma_v \le$$ LSB/4 = 61 µV. That is a little less than the quantisation noise itself, LSB/√12 = 70 µV, so it costs about 0.4 bit: an ideal 12-bit converter drops from 74.0 to 71.6 dB. With $$n = 1.22$$, the input pair must integrate $$Q_\mathrm{int} = 2q(nU_T/\sigma_v)^2 = 86$$ fC per device ([Figure 16.2](#fig-16-2)a). Discharging the integration nodes by 0.5 V, that is $$C_\mathrm{L} = 171$$ fF.
 
-The energy per decision is about $$2C_\mathrm{L}V_\mathrm{DD}^2 = 0.99$$ pJ, or 11.8 pJ for twelve decisions, 0.19 µW at 16 kS/s. That is more than half of the 20 pJ budget of a 10 fJ/step SAR ([Chapter 14]({% link chapters/14_adcspecs.md %})). A 10-bit comparator needs sixteen times less: 10.7 fC, 21 fF and 62 fJ per decision.
+The energy per decision is about $$2C_\mathrm{L}V_\mathrm{DD}^2 = 0.49$$ pJ, or 5.9 pJ for twelve decisions, 0.09 µW at 16 kS/s. That is almost a third of the 20 pJ budget of a 10 fJ/step SAR ([Chapter 14]({% link chapters/14_adcspecs.md %})). A 10-bit comparator needs sixteen times less: 5.3 fC, 11 fF and 31 fJ per decision.
 
 </div>
 
@@ -82,7 +82,7 @@ Verify noise with a **transient-noise** simulation: apply a small DC input, run 
 
 <figure id="fig-16-2">
   <img src="{{ '/assets/figs/ch16_comparator.svg' | relative_url }}" style="width:720px" alt="Input-referred noise of an integrating comparator versus integrated charge, and comparator offset versus input-device area for SG13G2 NMOS and PMOS pairs">
-  <figcaption><span class="capnum">Figure 16.2.</span> <strong>Noise is bought with charge; offset is bought with area.</strong> (a) Input-referred noise of an integrating comparator with a weak-inversion input pair (n = 1.22) against the charge each input device integrates per decision; 12 bits at LSB/4 needs about 170 fC, 10 bits about 11 fC. (b) Offset standard deviation of an SG13G2 input pair against device area, with one 12-bit LSB. In a SAR the offset is a static converter offset and can be calibrated. Computed in <code>figsrc/ch16_figs.py</code>.</figcaption>
+  <figcaption><span class="capnum">Figure 16.2.</span> <strong>Noise is bought with charge; offset is bought with area.</strong> (a) Input-referred noise of an integrating comparator with a weak-inversion input pair (n = 1.22) against the charge each input device integrates per decision; 12 bits at LSB/4 needs about 86 fC, 10 bits about 5 fC. (b) Offset standard deviation of an SG13G2 input pair against device area, with one 12-bit LSB. In a SAR the offset is a static converter offset and can be calibrated. Computed in <code>figsrc/ch16_figs.py</code>.</figcaption>
 </figure>
 
 ## <span class="secnum">16.4</span>Kickback and metastability
@@ -98,14 +98,14 @@ The comparator's energy is almost all charge drawn from the supply: the integrat
 <div class="tbox tbox-insight" markdown="1">
 <div class="tbox-title">What this means for your design</div>
 
-Use a dynamic comparator, StrongARM or double-tail, with no static current. Size its input pair for kickback and common-mode range, not for offset, which in a SAR is a static converter offset and can be calibrated. Size its integration capacitance for noise: LSB/4 at 12 bits needs about 340 fF and about 1 pJ per decision. Then cut the average by using the low-noise mode only for the last bits. Verify with transient-noise and Monte Carlo simulation; the AC analysis cannot see either property.
+Use a dynamic comparator, StrongARM or double-tail, with no static current. Size its input pair for kickback and common-mode range, not for offset, which in a SAR is a static converter offset and can be calibrated. Size its integration capacitance for noise: LSB/4 at 12 bits needs about 170 fF and about 0.5 pJ per decision. Then cut the average by using the low-noise mode only for the last bits. Verify with transient-noise and Monte Carlo simulation; the AC analysis cannot see either property.
 
 </div>
 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Open-BioAFE target</div>
 
-Comparator: double-tail dynamic latch, weak-inversion NMOS input pair, noise ≤ 61 µVrms (LSB/4) in the final-bit mode, offset calibrated at power-up to below 1 LSB, about 1 pJ per low-noise decision and about 0.1 pJ in the fast mode (1.06 and 0.08 pJ in the SG13G2 StrongARM of Lab 7). The fast mode's noise, about 0.6 mV, is more than the lowest decisions' redundancy can absorb, so the radix-1.8 SAR uses seven low-noise and seven fast decisions, about 8 pJ per conversion ([Chapter 18]({% link chapters/18_sar.md %}), Lab 8).
+Comparator: double-tail dynamic latch, weak-inversion NMOS input pair, noise ≤ 61 µVrms (LSB/4) in the final-bit mode, offset calibrated at power-up to below 1 LSB, about 0.6 pJ per low-noise decision and about 0.1 pJ in the fast mode (0.57 and 0.08 pJ in the SG13G2 StrongARM of Lab 7). The fast mode's noise, about 0.4 mV, is more than the lowest decisions' redundancy can absorb, so the radix-1.8 SAR uses seven low-noise and seven fast decisions, about 4.6 pJ per conversion ([Chapter 18]({% link chapters/18_sar.md %}), Lab 8).
 
 </div>
 
@@ -129,8 +129,8 @@ Measuring comparator noise with a single transient run. One run gives one decisi
 <div class="tbox-title">Key takeaways</div>
 
 - Dynamic comparators (StrongARM, double-tail) draw only the charge of each decision; they suit a microwatt SAR.
-- Comparator offset is a static converter offset in a SAR (2 mV for a 4 µm² NMOS pair) and can be calibrated.
-- Integrating-comparator noise is $$2nU_T\sqrt{q/Q_\mathrm{int}}$$: LSB/4 at 12 bits needs about 170 fC per device and about 1 pJ per decision.
+- Comparator offset is a static converter offset in a SAR (2.8 mV for a 4 µm² NMOS pair) and can be calibrated.
+- Integrating-comparator noise is $$\sqrt2\,nU_T\sqrt{q/Q_\mathrm{int}}$$: LSB/4 at 12 bits needs about 86 fC per device and about 0.5 pJ per decision.
 - Kickback onto the floating CDAC must be made common mode or isolated; metastability is negligible at biosignal rates but needs a timeout in asynchronous SARs.
 - Energy per decision grows four times per bit; use the low-noise mode only for the last bits.
 

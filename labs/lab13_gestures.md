@@ -19,7 +19,7 @@ python lab13_emg_gestures.py                        # about a minute
 python lab13_emg_gestures.py --ninapro S1_E1_A1.mat
 ```
 
-The converter is modelled as signed integer codes over the ±5 mV range of the EMG gain setting. The four features of Chapter 26 (MAV, WL, ZC and SSC) are computed from the integer codes over 200 ms windows. A linear discriminant with a shared covariance, on standardised features, classifies them. The script works through three steps:
+The converter is modelled as signed integer codes over the ±6.25 mV range of the EMG gain setting (±0.5 V at a gain of 80). The four features of Chapter 26 (MAV, WL, ZC and SSC) are computed from the integer codes over 200 ms windows. A linear discriminant with a shared covariance, on standardised features, classifies them. The script works through three steps:
 
 1. accuracy against 2, 4 and 8 channels, 500 to 2000 S/s and 3 to 12 bits;
 2. the classifier in **fixed point**: integer features, a Mitchell approximation of log₂ (the position of the leading one plus the remaining bits as a fraction, a shift and a priority encoder in hardware), and weights quantised to 8, 6 and 4 bits;
@@ -29,11 +29,11 @@ The converter is modelled as signed integer codes over the ±5 mV range of the E
 
 | Channels | 3 bits | 4 bits | 5 bits | 8 bits | 12 bits |
 |---|---|---|---|---|---|
-| 2 (1 kS/s) | 42 % | 66 % | 84 % | 89 % | 91 % |
-| 4 (1 kS/s) | 45 % | 88 % | 96 % | 98.5 % | 99.5 % |
-| 8 (500 / 1000 / 2000 S/s) | 48–51 % | 96–98.5 % | 100 % | 100 % | 100 % |
+| 2 (1 kS/s) | 35 % | 58 % | 78 % | 88 % | 91 % |
+| 4 (1 kS/s) | 36 % | 75 % | 94 % | 100 % | 99.5 % |
+| 8 (500 / 1000 / 2000 S/s) | 34–43 % | 82–91 % | 99.5–100 % | 100 % | 100 % |
 
-In fixed point, with 8 channels at 1 kS/s and 8 bits, accuracy stays at 100 % with 8-bit and 6-bit weights and 99.5 % with 4-bit weights. A shift that mixes 20 % of the neighbouring channel costs 1 %, but 40 % costs 15 % and 60 % leaves 40 %. The converter needs 5 bits and 500 S/s, as [Worked Example 26.1]({% link chapters/26_emg.md %}) found. The number of channels and the electrode placement matter far more than the converter, and the classifier fits in small integer logic. Standardising the features before quantising the weights is essential: without it the log features' large common offset swamps the differences between classes, and 8-bit weights fall to chance.
+In fixed point, with 8 channels at 1 kS/s and 8 bits, accuracy stays at 100 % with 8-bit, 6-bit and even 4-bit weights. A shift that mixes 20 % of the neighbouring channel costs 1 %, but 40 % costs 13 % and 60 % leaves 43 %. The converter needs 5 bits and 500 S/s, as [Worked Example 26.1]({% link chapters/26_emg.md %}) found. The number of channels and the electrode placement matter far more than the converter, and the classifier fits in small integer logic. Standardising the features before quantising the weights is essential: without it the log features' large common offset swamps the differences between classes, and 8-bit weights fall to chance.
 
 **Questions.**
 

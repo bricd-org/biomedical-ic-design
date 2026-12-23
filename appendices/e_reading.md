@@ -42,22 +42,28 @@ Nyquist and oversampled converters, the survey of published converters, and open
 
 ## <span class="secnum">E.6</span>Biosignal processing and systems
 
-Digital processing of biosignals, the QRS detector of Chapter 24 and a seizure-detection SoC (Chapters 23–28).
+Digital processing of biosignals, spectral estimation, the QRS detector and the heart-rate-variability standard of Chapter 24, a seizure-detection SoC, myoelectric control, spike detection and the Bluetooth Low Energy link (Chapters 23–28).
 
-{% include reflist.html keys="tompkins,pantompkins1985,verma2010" %}
+{% include reflist.html keys="tompkins,welch1967,pantompkins1985,hrvtaskforce1996,verma2010,hudgins1993,englehart2003,mukhopadhyay1998,choi2006,quiroga2004,btcore,gomez2012" %}
 
-## <span class="secnum">E.7</span>Open data
+## <span class="secnum">E.7</span>Wearables, ear-EEG and closed loops
+
+Adaptive noise cancelling, EEG and optical sensing in and around the ear, and stimulation timed by the EEG itself (Chapters 31–33).
+
+{% include reflist.html keys="widrow1975,haykin2014,looney2012,kidmose2013,debener2015,mikkelsen2015,kappel2019,allen2007,mendelson1992,budidha2014,picton2003,ngo2013,zrenner2018" %}
+
+## <span class="secnum">E.8</span>Open data
 
 The recordings used by the labs, and the library that reads them.
 
 {% include reflist.html keys="physionet,mitbih,nstdb,chbmit,ninapro,wfdb" %}
 
-## <span class="secnum">E.8</span>Open-source silicon
+## <span class="secnum">E.9</span>Open-source silicon
 
 The PDK, the tools, the chip template and the designs already taped out on IHP's open shuttles (Chapter 30).
 
 {% include reflist.html keys="ihppdk,iicosic,jkutemplate,ihpdesignlib,ihpacademy,serdestut" %}
 
-## <span class="secnum">E.9</span>How this tutorial is made
+## <span class="secnum">E.10</span>How this tutorial is made
 
 This tutorial, its figures and its lab code were developed with the help of AI tools, and this draft may contain mistakes. If you find an error, an unclear derivation or a figure that does not explain what it should, please email [bricd.org@gmail.com](mailto:bricd.org@gmail.com) or open an issue on [GitHub](https://github.com/bricd-org/biomedical-ic-design/issues), and we will correct it.

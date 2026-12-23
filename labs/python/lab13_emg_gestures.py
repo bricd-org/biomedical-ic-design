@@ -24,7 +24,7 @@ sys.path.insert(0, HERE)
 import biosig  # noqa: E402
 
 OUT = os.path.join(HERE, "out")
-VFS = 5e-3                       # EMG mode: gain 10 x 8 maps +-5 mV onto the converter (Table 11.1)
+VFS = 6.25e-3                    # EMG mode: gain 10 x 8 maps +-6.25 mV onto the +-0.5 V converter (Table 11.1)
 CH, G = 8, 5
 PATTERN = np.random.default_rng(26).uniform(0.05, 1.0, (G, CH)) * 0.6e-3   # rms per gesture and channel
 
@@ -181,7 +181,7 @@ def main():
                 ax.plot((3, 4, 5, 6, 8, 12), row, "o-", label=f"{nch} channels, 1 kS/s")
         ax.plot((3, 4, 5, 6, 8, 12), grid[(8, 500.0)], "s--", label="8 channels, 500 S/s")
         ax.axhline(100 / G, color="0.5", ls=":", lw=0.8, label="chance")
-        ax.set(xlabel="ADC bits (±5 mV range)", ylabel="accuracy (%)", title="Gesture accuracy, synthetic EMG", ylim=(0, 102))
+        ax.set(xlabel="ADC bits (±6.25 mV range)", ylabel="accuracy (%)", title="Gesture accuracy, synthetic EMG", ylim=(0, 102))
         ax.legend(fontsize=8)
         fig.savefig(os.path.join(OUT, "lab13_emg_gestures.png"), dpi=130)
         say(f"\nwrote {os.path.join(OUT, 'lab13_emg_gestures.png')}")
