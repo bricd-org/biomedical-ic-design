@@ -114,7 +114,7 @@ Put the gain first and the filters after it, so their $$kT/C$$ noise is divided 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Open-BioAFE target</div>
 
-PGA: capacitive, gains 1–16 in powers of two, after the LNA (gain plan in [Table 11.1](#tab-11-1)). SAR path: fourth-order Gm-C Butterworth at 600 Hz (EMG mode; raised to about 7 kHz in spike mode), capacitors of 10 pF or more, nanoampere bias. ΔΣ path: one pole at a few kilohertz. All clocks derived from one source: chopper 4 kHz, SAR 2 kS/s, ΔΣ loop 512 kHz with 500 S/s output.
+PGA: capacitive, gains 1–16 in powers of two, after the LNA (gain plan in [Table 11.1](#tab-11-1)). SAR path: fourth-order Gm-C Butterworth at 600 Hz (EMG mode; raised to about 7 kHz in spike mode), capacitors of 10 pF or more, nanoampere bias. ΔΣ path: one pole at a few kilohertz. All clocks derived from one source: chopper 4 kHz (off in spike mode), SAR 2 kS/s, ΔΣ loop 512 kHz with 500 S/s output.
 
 </div>
 

@@ -172,7 +172,7 @@ Ask for 10 dB ($$\mathrm{SNR}_\mathrm{req}$$ = 10) with 1 s epochs, 1 Hz bins, a
 
 </div>
 
-The requirements differ from those of continuous EEG. An ASSR at 80–100 Hz needs bandwidth well above the sleep and alpha bands; an ABR needs tens of kilosamples per second and stimulus timing accurate to tens of microseconds. For Open-BioAFE, that is the SAR path of [Chapter 18]({% link chapters/18_sar.md %}), which samples one channel at 32 kS/s in spike mode, not the 500 S/s ΔΣ path, with the stimulus clocked from the same reference as the converter.
+The requirements differ from those of continuous EEG. An ASSR at 80–100 Hz needs bandwidth well above the sleep and alpha bands; an ABR needs tens of kilosamples per second and stimulus timing accurate to tens of microseconds. For Open-BioAFE, that is the SAR path of [Chapter 18]({% link chapters/18_sar.md %}), which samples one channel at 32 kS/s in spike mode, not the 500 S/s ΔΣ path, with the stimulus clocked from the same reference as the converter. The choppers are off in that mode, which leaves a first-order high-pass at 80 Hz in the front-end ([Chapter 9]({% link chapters/09_chopper.md %})). An ABR, sampled fast and read for its timing, needs that corner's phase shift corrected; an ASSR at 80–100 Hz would lose 22–29 % of its amplitude there, so record it in the chopped ECG/EEG mode, whose 500 S/s output covers it.
 
 <div class="tbox tbox-insight" markdown="1">
 <div class="tbox-title">What this means for your design</div>

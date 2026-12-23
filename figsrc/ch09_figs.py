@@ -96,6 +96,41 @@ def fig_tradeoff():
     savefig(fig, "ch09_tradeoff")
 
 
+def spike_mode(wl=1000.0, bw=17.8e3, cin=20e-12, cfb=200e-15, rfb=10e9):
+    """Spike mode (0.3-7 kHz) with the choppers still (fch = 0), at 4 kHz and at 32 kHz: the LNA is one pole at bw
+    between two ideal choppers. Everything is referred to the input. Returns {fch: (gain, image, noise, ripple)}."""
+    from scipy import signal as sps
+    fs = 1.024e6
+    n = int(2 * fs)
+    t = np.arange(n) / fs
+    f = np.fft.rfftfreq(n, 1 / fs)
+    f[0] = f[1]
+    rng = np.random.default_rng(3)
+    vn = np.fft.irfft(np.fft.rfft(rng.standard_normal(n)) * np.sqrt(pair_psd(f, wl) * fs / 2), n)
+    vos = A_VT / np.sqrt(wl) / GAIN                      # the offset sees a DC gain of one (Chapter 10)
+    b, a = sps.butter(1, bw / (fs / 2))
+    k = slice(int(0.5 * fs), int(1.5 * fs))
+    tone = lambda y, f0: 2 * abs(np.mean(y[k] * np.exp(-2j * np.pi * f0 * t[k])))
+    out = {}
+    for fch in (0.0, 4e3, 32e3):
+        m = np.where(np.floor(2 * fch * t + 1e-9) % 2 == 0, 1.0, -1.0)
+        chain = lambda x: sps.lfilter(b, a, x) * m
+        g = tone(chain(np.sin(2 * np.pi * 1e3 * t) * m), 1e3)
+        image = tone(chain(np.sin(2 * np.pi * 5e3 * t) * m), 3e3)
+        y = chain(vn + vos)
+        fw, p = sps.welch(y, fs, nperseg=2 ** 17)
+        sel = (fw > 300) & (fw < 7000) & (np.abs(fw - 4e3) > 40)
+        out[fch] = (g, image, np.sqrt(p[sel].sum() * fw[1]) / g, tone(y, 4e3) / np.sqrt(2) / g if fch == 4e3 else 0.0)
+        zin = 1 / (2 * fch * cin) if fch else 1 / (np.pi * 1e3 * cin)
+        print("spike mode, fch %5g Hz: gain %.2f, 5 kHz image at 3 kHz %.1f %%, noise %.2f uVrms, ripple %.2f uVrms, Zin %.1f MOhm"
+              % (fch, g, 100 * image, out[fch][2] * 1e6, out[fch][3] * 1e6, zin / 1e6))
+    vr = np.sqrt(2 * 4 * bs.K_B * 310 / rfb / (2 * np.pi * cin) ** 2 * (1 / 300 - 1 / 7000))
+    fc = 1 / (2 * np.pi * rfb * cfb)
+    print("  thermal floor %.2f uVrms; feedback resistors: corner %.0f Hz, %.2f uVrms; loss at 80 / 100 Hz: %.0f / %.0f %%"
+          % (np.sqrt(2 * FLOOR ** 2 * 6700) * 1e6, fc, vr * 1e6, *(100 * (1 - 1 / np.hypot(1, fc / x)) for x in (80, 100))))
+    return out
+
+
 if __name__ == "__main__":
     for wl in (100.0, 1000.0):
         fc = K_NMOS / wl / FLOOR ** 2
@@ -105,5 +140,6 @@ if __name__ == "__main__":
         print("fch %g: Zin(20pF) %.2f MOhm" % (x, 1 / (2 * x * 20e-12) / 1e6))
     print("residual offset 2 fch dq Rs, dq=1fC, fch=4k: wet 50k %.2f uV, dry 1M %.2f uV" % (2 * 4e3 * 1e-15 * 50e3 * 1e6, 2 * 4e3 * 1e-15 * 1e6 * 1e6))
     print("ripple: 100 x %.2f mV = %.0f mV; after 2nd-order LPF at 200 Hz: x1/%.0f" % (A_VT / 10 * 1e3, 100 * A_VT / 10 * 1e3, (4e3 / 200) ** 2))
+    spike_mode()
     fig_spectra()
     fig_tradeoff()

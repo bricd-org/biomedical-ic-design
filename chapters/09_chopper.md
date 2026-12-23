@@ -83,6 +83,8 @@ With $$\Delta q = 1$$ fC and $$f_\mathrm{ch} = 4$$ kHz, that is 0.4 µV for a 50
 
 **Clock errors.** A chopper clock whose duty cycle is not exactly 50 %, or whose two phases overlap or leave a gap, demodulates the signal imperfectly: the effective gain drops and a residue of the ripple appears at baseband. Non-overlapping clocks with a short, well-defined gap and a symmetric layout keep this small. Synchronising the chopper clock with the converter's sampling clock keeps the ripple and its harmonics from aliasing into the band ([Chapter 13]({% link chapters/13_sampling.md %})).
 
+**When not to chop.** Chopping pays when the signal lies below the flicker corner. In spike mode it does not: the band, 0.3–7 kHz, contains the 4 kHz chopping frequency itself. The LNA, with a bandwidth of about 18 kHz at 2 µA, needs several microseconds to settle after each chopper edge. That costs 14 % of the gain and leaves an image of the signal mirrored about 8 kHz, twice the chopping frequency: a 5 kHz component also appears at 3 kHz, at 14 % of its size, and no filter can remove it. The ripple, 1.4 µVrms referred to the input, falls in the band too. A 32 kHz chopper clears the band, but the same LNA then keeps only a fifth of its gain and the input impedance drops to 0.8 MΩ. Open-BioAFE therefore holds all its choppers still in spike mode. Without them the 1000 µm² input pair has 2.3 µVrms of noise over the band, only about 10 % above its thermal floor. The input capacitors then block the electrode offset by themselves, and the 10 GΩ feedback resistors of [Chapter 10]({% link chapters/10_dsl.md %}) set a high-pass corner of 80 Hz, below the spike band, and add 0.8 µVrms. These numbers come from a behavioural model, `spike_mode()` in `figsrc/ch09_figs.py`.
+
 The demo below puts the two sections together. It starts at Open-BioAFE's choice, 1000 µm² input devices (corner 460 Hz, 18.5 nV/√Hz per device, 0.17 mV of offset) chopped at 4 kHz; switch the chopper off, slide f<sub>ch</sub> below the corner, or move to dry electrodes and watch the residual offset.
 
 {::nomarkdown}
@@ -138,7 +140,7 @@ Chop the first stage just above its flicker corner. With 1000 µm² input device
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Open-BioAFE target</div>
 
-Chopping frequency 4 kHz, synchronous with the converter clock. Input pair 1000 µm² per device (for example $$W/L = 100/10$$ µm), 1 µA each: chopped noise 0.27 µVrms over 0.5–100 Hz before the capacitive noise gain, about 0.31 µVrms after it. Offset ripple about ±0.2 mV (1σ) at the LNA output, because the feedback resistors of Chapter 10 hold the offset's gain near one (it would be ±17 mV at a DC gain of 100); removed by the following low-pass filter, with a ripple-reduction loop in reserve. Input impedance 6.25 MΩ before boosting.
+Chopping frequency 4 kHz, synchronous with the converter clock, in the ECG, EEG and EMG modes; choppers held still in spike mode. Input pair 1000 µm² per device (for example $$W/L = 100/10$$ µm), 1 µA each: chopped noise 0.27 µVrms over 0.5–100 Hz before the capacitive noise gain, about 0.31 µVrms after it. Offset ripple about ±0.2 mV (1σ) at the LNA output, because the feedback resistors of Chapter 10 hold the offset's gain near one (it would be ±17 mV at a DC gain of 100); removed by the following low-pass filter, with a ripple-reduction loop in reserve. Input impedance 6.25 MΩ before boosting.
 
 </div>
 

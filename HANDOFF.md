@@ -366,6 +366,8 @@ The whole site was read and every worked example, figure script and Python lab w
   The second-order loop is 3 dB short of the model, explained by the effective gain of 0.63.
 - **Ripple** (Ch 9, Lab 5): offset × DC gain. **RRL**, **Verma 2010** and **Yazicioglu 2007** descriptions corrected.
 - **Spike mode** is 32 kS/s (1.024 MHz / 32), not 25. **EMG range** is ±6.25 mV (gain 80); Ch 26 and Lab 13 rerun with it.
+- **Choppers are held still in spike mode** (Ch 9, 11, 26, 29, 33): 4 kHz lies in the 0.3–7 kHz band and leaves a 14 % image;
+  numbers from `spike_mode()` in `figsrc/ch09_figs.py` (behavioural, not a transistor-level simulation).
 - **Impedance demo** uses the full electrode model of Ch 3. Appendix E now lists all 70 references.
 
 Open: the single-fault d.c. patient-current limit in Table B.4 is still blank (believed to be 50 µA; check the standard).

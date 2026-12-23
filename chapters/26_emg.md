@@ -225,7 +225,7 @@ For EMG, compute the time-domain features on chip over 100–250 ms windows; the
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Open-BioAFE target</div>
 
-EMG mode: MAV, WL, ZC and SSC per channel over 200 ms windows every 50 ms from the 2 kS/s, 12-bit SAR data (features computed on 8-bit inputs, 16-bit block accumulators, programmable dead band), streamed at 5–20 windows per second (2.6–10 kb/s), or class labels when the classifier runs on chip. Spike mode (one channel, optional): threshold at $$-k\hat\sigma$$ ($$k$$ programmable, default 4.5) from a running median, NEO with programmable lag as an option, 1 ms dead time; spike times and 1.6 ms snippets (48 samples, 8 bits).
+EMG mode: MAV, WL, ZC and SSC per channel over 200 ms windows every 50 ms from the 2 kS/s, 12-bit SAR data (features computed on 8-bit inputs, 16-bit block accumulators, programmable dead band), streamed at 5–20 windows per second (2.6–10 kb/s), or class labels when the classifier runs on chip. Spike mode (one channel, optional): 32 kS/s with the choppers held still, because 4 kHz lies inside the spike band ([Chapter 9]({% link chapters/09_chopper.md %})); threshold at $$-k\hat\sigma$$ ($$k$$ programmable, default 4.5) from a running median, NEO with programmable lag as an option, 1 ms dead time; spike times and 1.6 ms snippets (48 samples, 8 bits).
 
 </div>
 
