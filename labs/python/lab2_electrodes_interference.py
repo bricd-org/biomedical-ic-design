@@ -78,7 +78,8 @@ def main():
     v_cm = biosig.body_cm_voltage(args.vmains, f, z_ground=z_gnd)
     say(f"1. Body common mode at {f:g} Hz: floating {v_float:.2f} Vrms; "
         f"with a wet ground electrode ({eng(abs(z_gnd), 'Ohm')}) {eng(v_cm, 'Vrms')}; "
-        f"with an RLD of loop gain {A:g}: {eng(v_cm/(1+A), 'Vrms')}")
+        f"with an RLD of loop gain {A:g} and its 150 kOhm safety resistor: "
+        f"{eng(biosig.rld_cm_voltage(A, z_gnd, args.vmains, f), 'Vrms')}")
 
     # 2. Common mode to differential through the imbalance (Worked Example 4.2)
     dz = z_imbalance(f)

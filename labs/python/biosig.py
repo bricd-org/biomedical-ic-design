@@ -8,7 +8,7 @@ Contents
   SIGNALS           the master amplitude/bandwidth table of Chapter 2 (also Appendix B)
   synthetic signals ecg(), eeg(), emg(), spikes(), hodgkin_huxley()
   electrodes        ELECTRODES, z_electrode(), thermal_noise_rms()
-  interference      body_cm_voltage(), cm_to_dm(), required_cmrr_db(), cmrr_test_zcm()
+  interference      body_cm_voltage(), rld_cm_voltage(), cm_to_dm(), required_cmrr_db(), cmrr_test_zcm()
   safety            patient_current_limit()
   analysis          psd(), band_edges(), amplitude_stats()
 
@@ -203,6 +203,13 @@ def body_cm_voltage(v_mains=230.0, f=50.0, c_pow=3e-12, c_body=200e-12, z_ground
         return v_mains * c_pow / (c_pow + c_body)
     i_d = v_mains * w * c_pow                         # displacement current (A rms)
     return i_d * abs(z_ground)
+
+
+def rld_cm_voltage(gain, z_e, v_mains=230.0, f=50.0, c_pow=3e-12, r_o=150e3, r_amp=60e3):
+    """Common-mode voltage of the body (Vrms) with a right-leg drive of loop gain `gain`. The displacement
+    current returns through the electrode z_e, the safety resistor r_o and the amplifier's output resistance
+    r_amp (about 60 kOhm at 50 Hz for the SG13G2 amplifier of Chapter 12); the loop divides their sum."""
+    return v_mains * 2 * np.pi * f * c_pow * abs(z_e + r_o + r_amp) / (1 + gain)
 
 
 def cm_to_dm(v_cm, z_e1, z_e2, z_cm):

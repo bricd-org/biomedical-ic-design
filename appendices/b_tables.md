@@ -83,7 +83,7 @@ The numbers the chapters design with, collected in one place. The biosignal and 
 | SAR converter | 12-bit asynchronous, 14 cycles at radix 1.8, about 1 fF units, 4 pF per side, V<sub>cm</sub> switching, seven low-noise comparator decisions, about 7.4 pJ per conversion, 16 kS/s shared by 8 channels | [15]({% link chapters/15_switches.md %})–[18]({% link chapters/18_sar.md %}) |
 | ΔΣ converter | second-order incremental, M = 1024 at 512 kHz, a<sub>1</sub> 0.5, a<sub>2</sub> 0.25, C<sub>s</sub> 1.1 pF, 16.5 bits worst case, about 1.9 µW per channel | [19]({% link chapters/19_dstheory.md %})–[20]({% link chapters/20_dscircuits.md %}) |
 | Reference | off-chip 1 µF reservoir capacitor | [17]({% link chapters/17_cdac.md %}) |
-| Budgets | noise 0.51 µVrms (wet) / 1.26 µVrms (dry); power 7.9 µW per channel (ECG/EEG), 6.0 µW (EMG); about 1.7 mm² of core | [29]({% link chapters/29_arch.md %}) |
+| Budgets | noise 0.51 µVrms (wet) / 1.26 µVrms (dry); power 7.8 µW per channel (ECG/EEG), 5.9 µW (EMG); about 1.7 mm² of core | [29]({% link chapters/29_arch.md %}) |
 
 ## <span class="secnum">B.6</span>Constants
 

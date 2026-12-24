@@ -1,5 +1,6 @@
 """support_figs.py -- plots of the support circuits simulated by labs/spice/sg13_support.py: bias generator
-(Chapter 5), bandgap (Chapter 17), regulator (Chapter 27) and clock oscillator (Chapter 29)."""
+(Chapter 5), right-leg drive (Chapter 12), bandgap (Chapter 17), regulator (Chapter 27) and clock oscillator
+(Chapter 29)."""
 from bricdstyle import *
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
@@ -71,7 +72,24 @@ def osc():
     savefig(fig, "ch29_osc")
 
 
+def rld():
+    from ch12_figs import loop_pm
+    p, o = rd("rld_pm"), rd("rld_ov")
+    fig, (a, b) = plt.subplots(1, 2, figsize=FULL2)
+    cb = np.linspace(50, 500, 40)
+    a.plot(cb, [loop_pm(5e3, 150e3, c * 1e-12) for c in cb], "--", color=MUTED, lw=1, label="ideal integrator")
+    for k, col in ((20, C3), (10, C1), (5, C2), (2, C4)):
+        a.plot(p["cb_pF"], p[f"pm_{k}"], "o-", color=col, ms=3, lw=1.2, label=f"output stage {k/10:g} µA")
+        if k > 2:
+            b.semilogy(o["mains"], o[f"vcm_{k}"] * 1e3, "o-", color=col, ms=3, lw=1.2, label=f"{k/10:g} µA")
+    a.axhline(45, color=MUTED, ls=":", lw=0.8)
+    finish(a, "body capacitance (pF)", "phase margin (°)", legend=True, loc="upper right"); a.set_ylim(0, 95); panel(a, "a")
+    finish(b, "mains current into the body (× 0.22 µArms)", "50 Hz left on the body (mVrms)", legend=True, loc="lower right")
+    b.set_ylim(0.1, 1000); panel(b, "b")
+    savefig(fig, "ch12_rld_amp")
+
+
 if __name__ == "__main__":
-    bias(); bandgap(); ldo()
+    bias(); bandgap(); ldo(); rld()
     if os.path.exists(os.path.join(DATA, "sg13_support_osc.csv")):
         osc()

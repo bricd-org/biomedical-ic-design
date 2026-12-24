@@ -118,7 +118,7 @@ Only from about 1 GΩ does the interference fall well below the 1.5 µVrms noise
   <figcaption><span class="capnum">Figure 4.3.</span> <strong>What 10 MΩ and 1 GΩ look like on an EEG.</strong> The same two seconds of synthetic EEG with the mains that a 40.7 kΩ imbalance lets through: (a) 37 µVrms at \(Z_\mathrm{cm} = 10\) MΩ, larger than the EEG itself; (b) 0.37 µVrms at 1 GΩ, invisible.</figcaption>
 </figure>
 
-The other way to win is to make $$V_\mathrm{cm}$$ smaller. A **right-leg drive** senses the average of the input voltages and drives the opposite through the ground electrode, so that the body's common mode is reduced by one plus the loop gain {% include cite.html keys="winter1983" %}. A loop gain of 100 takes the 9 mV of Worked Example 4.1 down to about 90 µV. [Chapter 12]({% link chapters/12_cmcontrol.md %}) designs it, including its stability with the electrode impedance in the loop.
+The other way to win is to make $$V_\mathrm{cm}$$ smaller. A **right-leg drive** senses the average of the input voltages and drives the opposite through the ground electrode, so that the body's common mode is reduced by one plus the loop gain {% include cite.html keys="winter1983" %}. The mains current then also passes the drive's safety resistor, 150 kΩ in Open-BioAFE, and the amplifier's output resistance, so a loop gain of 100 takes the 9 mV of Worked Example 4.1 down to about 0.5 mV, not to 90 µV. [Chapter 12]({% link chapters/12_cmcontrol.md %}) designs it, including its stability with the electrode impedance in the loop.
 
 ## <span class="secnum">4.3</span>The CMRR test of the ECG standards
 

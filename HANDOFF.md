@@ -381,8 +381,13 @@ Open: the single-fault d.c. patient-current limit in Table B.4 is still blank (b
   oscillator's latch sit on its metastable point, so it seems to stop. The regulator and the oscillator use ideal
   reference and bias currents. They need 1.4 µW per channel, more than the 0.6 µW that
   the budget first gave to them and the right-leg drive together. On 24 Dec 2026 the budget was changed to 1.39 µW plus
-  0.3 µW for the right-leg drive (2 µA, an estimate): 7.9 µW per channel in ECG/EEG mode, 6.0 µW in EMG mode, 63 µW for
-  eight channels (was 6.8, 4.9 and 54). Ch 25, 32, 33, Table B.5, the budget demo and `ch29_chip.svg` follow it.
+  0.19 µW for the right-leg drive: 7.8 µW per channel in ECG/EEG mode, 5.9 µW in EMG mode, 62 µW for eight channels
+  (first 6.8, 4.9 and 54). Ch 25, 32, 33, Table B.5, the budget demo and `ch29_chip.svg` follow it.
+- **Right-leg drive, simulated in SG13G2** (`sg13_support.py --only rld`, about 5–10 minutes; Ch 12, Fig 12.3): 1.27 µA, loop
+  gain 100 at 50 Hz, 51° at 200 pF. The mains current returns through the 150 kΩ safety resistor, so 0.53 mVrms stays on
+  the body, not 9 mV/100. `biosig.rld_cm_voltage()` holds the
+  corrected formula (electrode + 150 kΩ + 60 kΩ of output resistance, over 1 + A); Ch 4, Ch 32 (Fig 32.2a) and Lab 2 use
+  it. The CMRR-test numbers (Ch 12 WE 12.1, Ch 29, the mains demo) divide an imposed 10 V by 1 + A, which is cautious.
 - **Chapter 21**: worked designs for direct digitisation and VCO-based ADCs, new Section 21.3 on noise-shaping SAR and
   zoom converters (old 21.3-21.5 are now 21.4-21.6), models in `figsrc/ch21_designs_figs.py`.
 - **Chapter 28**: source sizing, phase calibration, baseline cancellation, duty cycling (`figsrc/ch28_design_figs.py`).

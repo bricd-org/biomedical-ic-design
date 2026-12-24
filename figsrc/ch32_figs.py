@@ -69,10 +69,10 @@ def contact():
     z50 = z_dry(50)
     d["z50"] = abs(z50)
     d["vcm"] = I_D * abs(z50)                                  # dry RL contact
-    d["vcm_rld"] = d["vcm"] / (1 + RLD_GAIN)
+    d["vcm_rld"] = bs.rld_cm_voltage(RLD_GAIN, z50)          # through the contact, 150 kOhm and the amplifier
     d["dz"] = abs(z_dry(50, 2) - z50)
     _, _, d["dz_std"] = bs.cmrr_test_zcm(F_MAINS)
-    d["vcm_wet_rld"] = bs.body_cm_voltage(z_ground=bs.z_electrode(F_MAINS, "wet Ag/AgCl")) / (1 + RLD_GAIN)
+    d["vcm_wet_rld"] = bs.rld_cm_voltage(RLD_GAIN, bs.z_electrode(F_MAINS, "wet Ag/AgCl"))
     d["vdm"] = mains_dm(Z_BOOST, d["vcm_rld"], d["dz"])
     d["vdm_wet"] = mains_dm(Z_BOOST, d["vcm_wet_rld"], d["dz_std"])
     d["vdm_norld"] = mains_dm(Z_BOOST, d["vcm"], d["dz"])
@@ -92,8 +92,8 @@ def contact():
 # ------------------------------------------------------------------ Worked Example 32.3: SpO2 and the LEDs
 PI_IR, PI_RED = 0.010, 0.005               # AC/DC of the two wavelengths (illustrative)
 I_LED, V_LED, T_P, FS_PPG = 10e-3, 3.3, 50e-6, 100.0   # LED pulse current, supply, width, rate per LED (assumed)
-P_CH, FS_EEG = 7.87e-6, 500.0              # Chapter 29: power per channel in EEG mode, sample rate
-P_SHARED = 13.5e-6                         # Chapter 29: support circuits and right-leg drive of the whole chip, in P_CH as 1/8
+P_CH, FS_EEG = 7.76e-6, 500.0              # Chapter 29: power per channel in EEG mode, sample rate
+P_SHARED = 12.65e-6                        # Chapter 29: support circuits and right-leg drive of the whole chip, in P_CH as 1/8
 
 
 def spo2(r):

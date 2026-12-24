@@ -30,7 +30,7 @@
     <text x="376" y="79">Gm-C filter</text><text x="376" y="92" font-size="8.5" fill="#56656B">4th order (Ch 11)</text>
     <text x="486" y="77" font-weight="700">incremental</text><text x="486" y="91" font-size="8.5" fill="#56656B">ΔΣ, 16 b (Ch 20)</text>
   </g>
-  <text x="470" y="113" font-size="9" fill="#56656B" text-anchor="middle">ECG and EEG path, 7.9 µW per channel</text>
+  <text x="470" y="113" font-size="9" fill="#56656B" text-anchor="middle">ECG and EEG path, 7.8 µW per channel</text>
 
   <!-- shared SAR -->
   <g stroke="#1D2A30" stroke-width="1.5">

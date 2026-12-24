@@ -16,7 +16,7 @@ NOISE = [  # (source, wet uVrms, dry uVrms), input-referred over 0.5-100 Hz
 # three regulators (Ch 27), RC oscillator (Ch 29); one set serves eight channels at 1.2 V
 SUPPORT = {"bias": 0.31, "bandgap": 1.13, "regulators": 3 * 1.53, "oscillator": 3.24}
 P_SUP = 1.2 * sum(SUPPORT.values()) / 8
-P_RLD = 1.2 * 2.0 / 8                       # right-leg drive amplifier, 2 uA: an estimate
+P_RLD = 1.2 * 1.27 / 8                      # right-leg drive amplifier (Ch 12), simulated by the same script
 POWER = [  # (block, uW in ECG/EEG mode, uW in EMG mode)
     ("LNA OTA, 2 µA (Ch 6–8)", 2.4, 2.4),
     ("ΔΣ ADC (Ch 20)", 1.9, 0.0),

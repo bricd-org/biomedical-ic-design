@@ -13,9 +13,9 @@
   <div class="bd-read" aria-live="polite"><span>noise <b data-o="n">–</b></span><span>power <b data-o="p">–</b></span><span data-o="v"></span></div>
   <p class="bd-caption" data-o="cap"></p>
   <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
-    <li><b>Swap the electrodes.</b> At the start (wet electrodes, LNA current 2.00 µA) the channel shows 0.51 µVrms and 7.9 µW, and the electrodes take 44 % of the noise power. Click dry electrodes: the noise rises to 1.26 µVrms, still inside the 1.5 µVrms target, and the electrodes now take 91 % of it (Worked Example 29.1).</li>
-    <li><b>Throw current at the dry channel.</b> With dry electrodes, raise the LNA current from 2.00 to 8.00 µA. The noise falls only from 1.26 to 1.22 µVrms, while the power nearly doubles to 15.1 µW and the readout says the channel misses the power target.</li>
-    <li><b>Let the converter pay for the LNA.</b> Back on wet electrodes at 2.00 µA, click EMG · SAR: the power falls from 7.9 to 6.0 µW, because a small share of the SAR replaces the ΔΣ converter's 1.9 µW. In ECG/EEG · ΔΣ the LNA current can rise to 3.75 µA (10.0 µW) before the power target is missed; in EMG · SAR, to 5.25 µA (9.9 µW). By then the electrodes, not the LNA, are the largest noise term even with wet electrodes.</li>
+    <li><b>Swap the electrodes.</b> At the start (wet electrodes, LNA current 2.00 µA) the channel shows 0.51 µVrms and 7.8 µW, and the electrodes take 44 % of the noise power. Click dry electrodes: the noise rises to 1.26 µVrms, still inside the 1.5 µVrms target, and the electrodes now take 91 % of it (Worked Example 29.1).</li>
+    <li><b>Throw current at the dry channel.</b> With dry electrodes, raise the LNA current from 2.00 to 8.00 µA. The noise falls only from 1.26 to 1.22 µVrms, while the power nearly doubles to 15.0 µW and the readout says the channel misses the power target.</li>
+    <li><b>Let the converter pay for the LNA.</b> Back on wet electrodes at 2.00 µA, click EMG · SAR: the power falls from 7.8 to 5.9 µW, because a small share of the SAR replaces the ΔΣ converter's 1.9 µW. In ECG/EEG · ΔΣ the LNA current can rise to 3.75 µA (9.9 µW) before the power target is missed; in EMG · SAR, to 5.25 µA (9.8 µW). By then the electrodes, not the LNA, are the largest noise term even with wet electrodes.</li>
   </ol></div>
   <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>With dry electrodes the channel sits at 1.26 µVrms, inside the 1.5 µVrms target but with little margin. Which change buys the most noise margin?</p>
     <div class="bd-check-opts" role="group" aria-label="Answers">
@@ -52,7 +52,7 @@
     var i = S.i, lna = 0.36 * Math.sqrt(2 / i);               // the chopped LNA scales as 1/sqrt(I) (Chapter 6)
     var noise = [['electrodes', el === 'wet' ? 0.34 : 1.20], ['LNA', lna], ['input resistors', 0.13], ['filter kT/C', 0.05], ['PGA', 0.02], ['ΔΣ', 0.006]]
       .map(function (n) { return [n[0], n[1] * n[1]]; });
-    var pw = [['LNA', 1.2 * i], ['ΔΣ', mode === 'eeg' ? 1.9 : 0], ['PGA', 0.6], ['support circuits', 1.39], ['right-leg drive', 0.3], ['servo', 0.33], ['choppers', 0.3],
+    var pw = [['LNA', 1.2 * i], ['ΔΣ', mode === 'eeg' ? 1.9 : 0], ['PGA', 0.6], ['support circuits', 1.39], ['right-leg drive', 0.19], ['servo', 0.33], ['choppers', 0.3],
               ['boosting', 0.3], ['features', 0.3], ['filter', 0.05], ['SAR share', mode === 'emg' ? 0.015 : 0]];
     var vn2 = stack(BD.setup(q('[data-c="n"]')), noise, 2.25, '1.5² µV²');
     var p = stack(BD.setup(q('[data-c="p"]')), pw, 10, '10 µW');

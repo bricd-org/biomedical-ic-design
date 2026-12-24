@@ -181,7 +181,7 @@ Features pay for themselves in transmission ([Chapter 27]({% link chapters/27_so
 - **Raw:** $$8 \times 500 \times 16 = 64$$ kb/s.
 - **Band powers:** five bands and the total per channel per 2 s epoch at 16 bits, $$8 \times 6 \times 16/2 = 384$$ b/s, 167 times less. (Chapter 27's 85 times assumes a 256 S/s stream.)
 - **8-bit log codes** in 0.25 dB steps span 64 dB, from 0.28 µVrms, the input noise in the narrowest band, to a full-scale sine, and round by only 0.07 dB rms against more than 1 dB of scatter: **192 b/s, 333 times less**.
-- **Radio**, with Chapter 27's order-of-magnitude model (5 nJ per bit, 10 µJ per connection event): raw, about 0.4 mW at a 100 ms interval, nearly seven times the 63 µW of the eight channels ([Chapter 29]({% link chapters/29_arch.md %})); band powers once per epoch, 1.9 µW in bits and 5 µW in events. Five epochs per packet bring that to about 3 µW; a detection flag can still wake the radio at once.
+- **Radio**, with Chapter 27's order-of-magnitude model (5 nJ per bit, 10 µJ per connection event): raw, about 0.4 mW at a 100 ms interval, nearly seven times the 62 µW of the eight channels ([Chapter 29]({% link chapters/29_arch.md %})); band powers once per epoch, 1.9 µW in bits and 5 µW in events. Five epochs per packet bring that to about 3 µW; a detection flag can still wake the radio at once.
 
 </div>
 

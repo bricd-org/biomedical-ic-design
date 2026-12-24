@@ -29,7 +29,7 @@ The model is a chain of phasors. The mains couples 230 V to the body through 3 p
 
 | Quantity | Value | Where in the text |
 |---|---|---|
-| Body common mode, floating / with ground electrode / with RLD | 3.40 V / 9.0 mV / 89 µV | Worked Example 4.1, Section 12.1 |
+| Body common mode, floating / with ground electrode / with RLD | 3.40 V / 9.0 mV / 0.53 mV | Worked Example 4.1, Section 12.1 |
 | Interference at $$Z_\mathrm{cm}$$ = 10 MΩ / 1 GΩ | 36.6 µVrms / 0.37 µVrms | Worked Example 4.2 |
 | $$Z_\mathrm{cm}$$ for 90 dB with a 100 dB / 120 dB amplifier | 1.88 GΩ / 1.33 GΩ | Worked Example 4.4 |
 | CMRR the test implies; $$Z_\mathrm{cm}$$ bound without / with RLD | 89.0 dB; 1.15 GΩ / 11.4 MΩ | Worked Example 4.3, Chapter 12 |

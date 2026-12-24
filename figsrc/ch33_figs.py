@@ -34,7 +34,7 @@ T_ACT = 1.5e-3             # actuator: audio DAC frame buffer and interpolation 
 T_CI = 30e-3               # BLE connection interval (Ch 27's raw-ECG setting)
 T_AIR = 41 * 8 / 1e6       # one 20-byte notification, encrypted, on the LE 1M PHY: 41 bytes on air
 EB, EEV = 5e-9, 10e-6      # BLE energy per bit and per connection event (Ch 27)
-P_AFE8 = 8 * 7.87e-6       # eight ECG/EEG channels (Table 29.1)
+P_AFE8 = 8 * 7.76e-6       # eight ECG/EEG channels (Table 29.1)
 # ---------------------------------------------------------------- ear-EEG noise (Ch 32, 1-40 Hz)
 NOISE_DRY_CONTACT = 0.75e-6    # dry contacts alone (1.20 uVrms over 0.5-100 Hz, scaled to 1-40 Hz)
 NOISE_DRY = 0.79e-6            # whole dry channel

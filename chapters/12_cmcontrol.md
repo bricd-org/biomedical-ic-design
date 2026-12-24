@@ -51,7 +51,7 @@ $$
   <figcaption><span class="capnum">Figure 12.1.</span> <strong>The right-leg drive loop.</strong> The mains couples to the body through about 3 pF, and the body to earth through about 200 pF. The front-end senses the average of its inputs, \(v_\mathrm{cm}\); the RLD integrator compares it with mid-supply and drives the inverted, amplified error into the body through the safety resistor \(R_\mathrm{o}\) and the right-leg electrode, pulling the body towards \(V_\mathrm{mid}\). The patient is inside the loop: \(C_\mathrm{body}\), \(R_\mathrm{o}\) and \(Z_\mathrm{e3}\) set its second pole.</figcaption>
 </figure>
 
-Every requirement on the common-mode input impedance falls by the same factor.
+Here $$V_\mathrm{cm}$$ is the common mode with the amplifier's output held still. The mains current then has to pass the safety resistor as well as the electrode, so it is larger than the 9 mV of a passive electrode; the simulation at the end of this section puts a number on it. Every requirement on the common-mode input impedance falls by the factor $$1 + A$$.
 
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example 12.1 · Passing the CMRR test with margin</div>
@@ -80,6 +80,21 @@ $$R_\mathrm{o} = 150$$ kΩ limits the saturated current to 8 µA and gives a pha
   <figcaption><span class="capnum">Figure 12.2.</span> <strong>Loop gain buys CMRR; the safety resistor costs stability.</strong> (a) The input-referred residual in the 10 Vrms ECG CMRR test at 50 Hz against the RLD loop gain, for three common-mode input impedances and 100 dB of intrinsic CMRR. With a loop gain of 100 the boosted front-end (200 MΩ) passes with 24 dB of margin. (b) Phase margin of an integrating RLD loop driving 200 pF of body capacitance through the RL electrode and a safety resistor, against the integrator's unity-gain frequency; the legend gives the current each resistor allows when the amplifier saturates at 1.2 V. Computed in <code>figsrc/ch12_figs.py</code>.</figcaption>
 </figure>
 
+**The amplifier in SG13G2.** The integrator needs no resistors. A two-stage amplifier without local feedback already is one: above its first pole its gain falls as $$g_\mathrm{m1}/(2\pi f C_\mathrm{c})$$, so an input pair with 20 nA of tail current and a 10.8 pF compensation capacitor put the unity-gain frequency at 5 kHz. One input takes the average of the electrodes, the other mid-supply, and the gates load neither. The output stage is a PMOS transistor over a 1 µA current sink. Simulated with `labs/spice/sg13_support.py`, the loop closed through 150 kΩ, the electrode and the body, it draws **1.27 µA**, 1.5 µW for the whole chip. The loop gain at 50 Hz is 100 (97 to 103 over the process corners and 0–45 °C), and the phase margin 51° with 200 pF of body capacitance, against 53° for the ideal integrator.
+
+The simulation adds three things to the calculation above ([Figure 12.3](#fig-12-3)):
+
+- **The output stage's current is part of the stability.** Its output resistance, about $$1/g_\mathrm{m}$$, is in series with $$R_\mathrm{o}$$. At 0.2 µA the phase margin falls to 40°; at 2 µA it reaches the ideal 53°.
+- **It must also carry the mains current.** The 0.22 µArms of [Worked Example 4.1]({% link chapters/04_interference.md %}) peaks at 0.31 µA. A 1 µA stage holds the body still up to three times that; at four times the sink runs out of current, and the body swings by 0.1 Vrms. The CMRR test, 10 V behind 200 pF, drives 0.63 µArms, just inside the limit.
+- **The safety resistor costs common mode.** The mains current returns through $$R_\mathrm{o}$$, the electrode and the output stage. Without the loop that would be 53 mV, not 9 mV, and a loop gain of 100 leaves **0.53 mVrms** on the body. With the standards' 40.7 kΩ imbalance and 200 MΩ of input impedance, 0.11 µVrms of it reaches the signal, still well below the channel's 0.51 µVrms of noise.
+
+A fault stays safe: with its input stuck at a rail, the amplifier drives at most 5.9 µA through the body. The bias current, mid-supply and the averaging of the electrodes are ideal in this simulation; capacitors of a fraction of a picofarad with very large resistors across them would do the averaging without supply current.
+
+<figure id="fig-12-3">
+  <img src="{{ '/assets/figs/ch12_rld_amp.svg' | relative_url }}" style="width:720px" alt="Phase margin of the simulated right-leg-drive loop against body capacitance for output stages of 0.2, 0.5, 1 and 2 microamperes, with the ideal integrator; and the 50 Hz voltage left on the body against the mains current, staying below 3 millivolts until the output stage runs out of current and then jumping by a factor of ten or more">
+  <figcaption><span class="capnum">Figure 12.3.</span> <strong>The output stage's current buys stability first and reach second.</strong> (a) Phase margin of the loop against the body's capacitance for four output-stage currents, simulated in SG13G2, and for the ideal integrator of Figure 12.2 (dashed). (b) 50 Hz voltage left on the body when the mains current grows from the 0.22 µArms of Worked Example 4.1 to eight times that. Each curve jumps where the current sink can no longer carry the peak. Simulated with <code>labs/spice/sg13_support.py</code>, drawn by <code>figsrc/support_figs.py</code>.</figcaption>
+</figure>
+
 ## <span class="secnum">12.2</span>Common-mode feedback
 
 Every fully differential stage needs a common-mode feedback (CMFB) loop that holds its output common mode at mid-supply, independent of the input common mode and of the differential signal. In Open-BioAFE each of the eight channels has one in its LNA and its PGA. Switched-capacitor CMFB suits the chopped LNA: it shares the chopper clock, has no static current, and its capacitors set the common-mode level without loading the differential signal. The CMFB loop must be faster than the differential path it serves, or the output common mode drifts during large differential swings. A shared bias network, distributed to the channels as currents rather than voltages, keeps the channels matched.
@@ -94,11 +109,11 @@ A detached or drying electrode must be flagged, not digitised as signal. Two met
 
 **AC lead-off** injects a small current above the signal band and measures the voltage it produces. That is a measurement of the electrode impedance, not only a yes-or-no flag. It must stay within the frequency-dependent patient-current limits ([Chapter 4]({% link chapters/04_interference.md %})), and it must not intermodulate with the signal. Open-BioAFE extends it into continuous impedance tracking with I/Q demodulation in [Chapter 28]({% link chapters/28_bioz.md %}).
 
-[Figure 12.3](#fig-12-3) compares the two. The DC method needs only two current sources per channel and a detector the chip already has; the AC method reuses the whole channel and returns a number instead of a flag.
+[Figure 12.4](#fig-12-4) compares the two. The DC method needs only two current sources per channel and a detector the chip already has; the AC method reuses the whole channel and returns a number instead of a flag.
 
-<figure id="fig-12-3">
+<figure id="fig-12-4">
   <img src="{{ '/assets/figs/ch12_leadoff.svg' | relative_url }}" style="width:720px" alt="DC lead-off: 6 nA sources into IN+ and out of IN-, a chopped LNA whose servo output flags a rail, and the input voltage drifting to the rail after the contact is lost; AC lead-off: a current source above the band between the inputs, the LNA output split into a low-pass signal path and a demodulator that gives the electrode impedance">
-  <figcaption><span class="capnum">Figure 12.3.</span> <strong>DC lead-off gives a flag; AC lead-off gives an impedance.</strong> (a) A few nanoamperes flow into IN+ and out of IN− and return through the RL electrode. A good contact turns them into millivolts, inside the servo's range; a lost contact lets the input drift to the rail within milliseconds, where the servo output or a comparator flags it. (b) A small current above the signal band produces a voltage proportional to the electrode impedance; the channel low-passes the signal band as usual, and a demodulator at the injection frequency returns \(|Z_e|\) and its phase, the method Chapter 28 develops. From <code>figsrc/ch12_leadoff_svg.py</code>.</figcaption>
+  <figcaption><span class="capnum">Figure 12.4.</span> <strong>DC lead-off gives a flag; AC lead-off gives an impedance.</strong> (a) A few nanoamperes flow into IN+ and out of IN− and return through the RL electrode. A good contact turns them into millivolts, inside the servo's range; a lost contact lets the input drift to the rail within milliseconds, where the servo output or a comparator flags it. (b) A small current above the signal band produces a voltage proportional to the electrode impedance; the channel low-passes the signal band as usual, and a demodulator at the injection frequency returns \(|Z_e|\) and its phase, the method Chapter 28 develops. From <code>figsrc/ch12_leadoff_svg.py</code>.</figcaption>
 </figure>
 
 ## <span class="secnum">12.4</span>Input protection, ESD and RF filtering
@@ -133,7 +148,7 @@ A right-leg drive with a loop gain of about 100 at 50 Hz divides every common-mo
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Open-BioAFE target</div>
 
-RLD: integrating amplifier with a 5 kHz crossover (loop gain 100 at 50 Hz), sense point the average of the active channels' inputs, series resistor 150 kΩ (8 µA when saturated, 53° phase margin at 200 pF). CMRR test residual 0.06 mVpp with the boosted inputs (24 dB margin). DC lead-off at a few nanoamperes per input; AC impedance tracking in [Chapter 28]({% link chapters/28_bioz.md %}). On-chip input resistor ≤ 5 kΩ with SG13G2 ESD diodes; defibrillation protection off chip. Common-mode shield-drive output.
+RLD: integrating amplifier with a 5 kHz crossover (loop gain 100 at 50 Hz), sense point the average of the active channels' inputs, series resistor 150 kΩ (at most 8 µA when saturated), 1.27 µA of supply current, 51° phase margin at 200 pF in simulation. CMRR test residual 0.06 mVpp with the boosted inputs (24 dB margin). DC lead-off at a few nanoamperes per input; AC impedance tracking in [Chapter 28]({% link chapters/28_bioz.md %}). On-chip input resistor ≤ 5 kΩ with SG13G2 ESD diodes; defibrillation protection off chip. Common-mode shield-drive output.
 
 </div>
 
@@ -158,6 +173,7 @@ Testing the RLD loop with a single body capacitance. People differ, a patient ly
 
 - A right-leg drive divides the electrodes' common mode by $$1 + A$$; with $$A = 100$$ the CMRR test needs 11.4 MΩ of $$Z_\mathrm{cm}$$ instead of 1.15 GΩ, and the boosted front-end passes with 24 dB of margin.
 - The RLD loop includes the body's capacitance; its safety resistor (≥ 120 kΩ at 1.2 V for 10 µA) sets a second pole, and 150 kΩ gives 53° of margin at a 5 kHz crossover.
+- In SG13G2 the amplifier takes 1.27 µA for the whole chip. Its output stage needs about 1 µA, for stability and to carry the mains current; the mains current through the safety resistor leaves 0.53 mVrms on the body.
 - Lead-off: nanoampere DC currents for a flag, AC injection for an impedance measurement.
 - On-chip series resistance adds noise (0.13 µVrms for 5 kΩ per input); defibrillation energy belongs off chip; input RC filters must match.
 - Ground shields at one end, or better drive them; active electrodes remove cable loading entirely; twist the leads against magnetic pickup.

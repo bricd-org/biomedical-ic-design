@@ -1,17 +1,18 @@
 """sg13_support.py -- the support circuits of a biosignal chip in SG13G2, simulated with ngspice:
-the bias generator (Chapter 5), the bandgap (Chapter 17), the regulator (Chapter 27) and the clock
-oscillator (Chapter 29).
+the bias generator (Chapter 5), the right-leg drive (Chapter 12), the bandgap (Chapter 17), the regulator
+(Chapter 27) and the clock oscillator (Chapter 29).
 
-    python labs/spice/sg13_support.py                # all four, 5-15 minutes
-    python labs/spice/sg13_support.py --only bias    # one of bias, bandgap, ldo, osc
+    python labs/spice/sg13_support.py                # all five, 5-15 minutes
+    python labs/spice/sg13_support.py --only bias    # one of bias, bandgap, ldo, osc, rld
     python labs/spice/sg13_support.py --parse-only   # analyse the outputs of the last run
 
   bias     a 100 nA constant-gm (beta-multiplier) current source with a start-up circuit
   bandgap  a current-mode bandgap that makes 1.0 V from a 1.2 V supply with npn13G2 HBTs
   ldo      1.2 V from a battery, thick-oxide pass device, 4.7 uF external capacitor
   osc      a 1.024 MHz RC relaxation oscillator with two comparators
+  rld      the right-leg drive amplifier, its loop closed through a model of the body
 
-The bandgap's and the regulator's bias currents and the regulator's reference are ideal sources, so that each
+The bias currents of the other circuits, the regulator's reference and the right-leg drive's mid-supply are ideal sources, so that each
 circuit can be judged on its own. Needs Docker and hpretl/iic-osic-tools:2026.10. Results go to
 figsrc/data/sg13_support_*.csv; working files to labs/spice/char/.
 """
@@ -306,7 +307,120 @@ wrdata /work/out/sup_osc_{tag}.txt v(q) v(c1) v(c2) i(Vdd) v(vr)
     return nl
 
 
-PARTS = {"bias": bias_netlists, "bandgap": bandgap_netlists, "ldo": ldo_netlists, "osc": osc_netlists}
+# ---------------------------------------------------------------- right-leg drive
+C_RLD = 60.0               # um, side of the two MIM capacitors that make the amplifier an integrator (10.8 pF)
+K_RLD = 10                 # output stage current in units of 0.1 uA
+RLD_CB = (50, 100, 200, 300, 500)                  # body capacitance, pF
+RLD_K = (2, 5, 10, 20)
+RLD_OP = {"typ": ("typ", 27), "slow": ("slow", 27), "fast": ("fast", 27), "t0": ("typ", 0), "t45": ("typ", 45)}
+RLD_STEPS, RLD_T = 8, 60e-3                        # overload test: mains 1x to 8x, three cycles each
+
+
+def rld_core(k=K_RLD, temp=27, mm=0):
+    """Two-stage amplifier used open loop: gm1/Cc makes it an integrator with a 5 kHz unity-gain frequency.
+    'sns' is the average of the electrode voltages (ideal here), 'mid' the mid-supply, 'out' drives Ro."""
+    return (mos("R1", "pn", "sns", "t", 0, "nmos", 2, 2, 1, mm) + mos("R2", "pg", "mid", "t", 0, "nmos", 2, 2, 1, mm)
+            + mos("R3", "pn", "pn", "vdd", "vdd", "pmos", 1, 5, 1, mm) + mos("R4", "pg", "pn", "vdd", "vdd", "pmos", 1, 5, 1, mm)
+            + mos("R5", "t", "vbn", 0, 0, "nmos", 0.5, 10, 1, mm) + mos("R6", "vbn", "vbn", 0, 0, "nmos", 0.5, 10, 5, mm)
+            + mos("R7", "out", "pg", "vdd", "vdd", "pmos", 2, 0.5, k, mm) + mos("R8", "out", "vbn", 0, 0, "nmos", 0.5, 10, 5 * k, mm)
+            + f"XCc pg out cap_cmim w={C_RLD}u l={C_RLD}u m=2\nIbias vdd vbn {100e-9 * (273.15 + temp) / 300.15:.4g}\nVmid mid 0 0.6\n")
+
+
+def rld_body(mains="dc 0"):
+    """Safety resistor, right-leg electrode (1k + 51k||47n), body to earth (200 pF) and to the mains (3 pF)."""
+    return f"Ro out rl 150k\nRe1 rl re 1k\nRe2 re bd 51k\nCe re bd 47n\nCb bd 0 200p\nCm ma bd 3p\nVma ma 0 {mains}\n"
+
+
+def rld_netlists():
+    nl = {}
+    ns = ".nodeset v(out)=0.6 v(bd)=0.6 v(sns)=0.6 v(pg)=0.85\n"
+    brk = "Lb sns bd 1g\nCx sns vt 1\nVt vt 0 dc 0 ac 1\n"                 # breaks the loop at the sense input
+    ac = "ac dec 40 0.1 1meg\nwrdata /work/out/{}.txt vdb(bd) cph(bd)\n"
+    for tag, (c, temp) in RLD_OP.items():
+        m, r = CORNERS[c]
+        nl[f"sup_rld_{tag}"] = f"""* right-leg drive, loop gain, {c}, {temp} C
+{libs(m, r, cap=True)}.temp {temp}
+Vdd vdd 0 {VDD}
+{rld_core(temp=temp)}{rld_body()}{brk}{ns}.control
+op
+print i(Vdd) i(Vmid) v(out)
+""" + "".join(f"alter cb = {cb}p\n" + ac.format(f"sup_rld_{tag}_{cb}") for cb in RLD_CB) + ".endc\n.end\n"
+    for k in RLD_K:
+        nl[f"sup_rld_k{k}"] = f"""* right-leg drive, loop gain with an output stage of {k/10} uA
+{libs(cap=True)}Vdd vdd 0 {VDD}
+{rld_core(k)}{rld_body()}{brk}{ns}.control
+op
+print i(Vdd)
+""" + "".join(f"alter cb = {cb}p\n" + ac.format(f"sup_rld_k{k}_{cb}") for cb in RLD_CB) + ".endc\n.end\n"
+        if k == RLD_K[0]:
+            continue
+        nl[f"sup_rld_ov{k}"] = f"""* right-leg drive in the loop, mains coupling rising from 1x to {RLD_STEPS}x
+{libs(cap=True)}Vdd vdd 0 {VDD}
+{rld_core(k)}{rld_body().replace("Vma ma 0 dc 0", f"Bma ma 0 v = {230*np.sqrt(2):.2f}*(1+floor(time/{RLD_T}+1e-9))*sin(314.159265*time)")}Rs sns bd 1
+{ns}.control
+tran 40u {RLD_STEPS*RLD_T} 0 40u
+wrdata /work/out/sup_rld_ov{k}.txt v(bd) v(out)
+.endc
+.end
+"""
+    nl["sup_rld_cl"] = f"""* right-leg drive in the loop: residual mains and noise on the body, start from a body at 0 V
+{libs(cap=True)}Vdd vdd 0 {VDD}
+{rld_core()}{rld_body("dc 0 ac 230")}Rs sns bd 1
+{ns}.control
+ac lin 1 50 50
+print vm(bd)
+ac lin 1 60 60
+print vm(bd)
+noise v(bd) Vma dec 20 0.5 100k
+setplot noise1
+wrdata /work/out/sup_rld_n.txt onoise_spectrum
+.endc
+.end
+"""
+    nl["sup_rld_su"] = f"""* right-leg drive, body starts at 0 V
+{libs(cap=True)}Vdd vdd 0 {VDD}
+{rld_core()}{rld_body()}Rs sns bd 1
+.ic v(bd)=0 v(re)=0 v(rl)=0
+.control
+tran 1u 5m 0 1u
+wrdata /work/out/sup_rld_su.txt v(bd) v(out)
+.endc
+.end
+"""
+    # fault: the sense input stuck at a rail and the body held by something else
+    nl["sup_rld_fault"] = f"""* right-leg drive, saturated
+{libs(cap=True)}Vdd vdd 0 {VDD}
+{rld_core()}{rld_body()}Vs sns 0 0
+Vbd bd 0 0
+.control
+op
+print i(Vbd)
+alter vs = 1.2
+alter vbd = 1.2
+op
+print i(Vbd)
+.endc
+.end
+"""
+    nl["sup_rld_mc"] = f"""* right-leg drive, mismatch: the voltage it holds the body at
+{libs('mos_tt_mismatch', 'res_typ', cap=True)}Vdd vdd 0 {VDD}
+{rld_core(mm=1)}{rld_body()}Rs sns bd 1
+{ns}.control
+set rndseed=5
+let run = 0
+dowhile run < {N_MC}
+  op
+  print v(bd)
+  mc_source
+  let run = run + 1
+end
+.endc
+.end
+"""
+    return nl
+
+
+PARTS = {"bias": bias_netlists, "bandgap": bandgap_netlists, "ldo": ldo_netlists, "osc": osc_netlists, "rld": rld_netlists}
 
 
 # ---------------------------------------------------------------- analysis
@@ -418,11 +532,52 @@ def report_osc():
     csv("osc", "temp_C,vdd_V,f_Hz,i_A", list(zip(*rows)))
 
 
-REPORT = {"bias": report_bias, "bandgap": report_bandgap, "ldo": report_ldo, "osc": report_osc}
+def rld_loop(tag):
+    """(loop gain at 50 Hz, crossover in Hz, phase margin in degrees) of one loop-gain run."""
+    f, g, p = ch.load(tag, 2)
+    k = np.argmax(g < 0)
+    x = g[k - 1] / (g[k - 1] - g[k])                                    # interpolate the 0 dB crossing
+    return 10 ** (at(f, g, 50) / 20), f[k - 1] * (f[k] / f[k - 1]) ** x, 180 + np.degrees(p[k - 1] + x * (p[k] - p[k - 1]) - p[0])
+
+
+def report_rld():
+    tr = np.trapz if hasattr(np, "trapz") else np.trapezoid
+    for tag in RLD_OP:
+        r = [rld_loop(f"sup_rld_{tag}_{cb}") for cb in RLD_CB]
+        print(f"rld {tag:4s}: supply {-grab(f'sup_rld_{tag}', 'i(vdd)')[0]*1e6:.2f} uA; loop gain {r[2][0]:.0f} at 50 Hz, crossover "
+              f"{r[2][1]/1e3:.2f} kHz (200 pF); phase margin at {RLD_CB} pF: " + " / ".join(f"{x[2]:.0f}" for x in r))
+    pm = {k: [rld_loop(f"sup_rld_k{k}_{cb}")[2] for cb in RLD_CB] for k in RLD_K}
+    isup = {k: -grab(f"sup_rld_k{k}", "i(vdd)")[0] for k in RLD_K}
+    csv("rld_pm", "cb_pF," + ",".join(f"pm_{k}" for k in RLD_K), [RLD_CB] + [pm[k] for k in RLD_K])
+    vcm = {}
+    print(f"    output stage {RLD_K[0]/10} uA: supply {isup[RLD_K[0]]*1e6:.2f} uA, phase margin " + " / ".join(f"{x:.0f}" for x in pm[RLD_K[0]]))
+    for k in RLD_K[1:]:
+        t, b, o = ch.load(f"sup_rld_ov{k}", 2)
+        tt = np.arange(0, RLD_STEPS * RLD_T, 1e-5)
+        b, n = np.interp(tt, t, b), int(round(20e-3 / 1e-5))
+        ends = [int(round((j + 1) * RLD_T / 1e-5)) for j in range(RLD_STEPS)]
+        vcm[k] = [b[e - n:e].std() for e in ends]                       # rms over the last mains cycle of each step
+        print(f"    output stage {k/10} uA: supply {isup[k]*1e6:.2f} uA, phase margin " + " / ".join(f"{x:.0f}" for x in pm[k])
+              + "; body (uVrms) at 1x.. mains: " + " ".join(f"{v*1e6:.0f}" for v in vcm[k]))
+    csv("rld_ov", "mains," + ",".join(f"vcm_{k}" for k in vcm), [np.arange(1, RLD_STEPS + 1)] + list(vcm.values()))
+    print("    residual on the body, 230 V mains at 50 / 60 Hz: " + " / ".join(f"{x*1e6:.0f} uVrms" for x in grab("sup_rld_cl", "vm(bd)")))
+    f, n = ch.load("sup_rld_n", 1)
+    b = f <= 100
+    print(f"    noise on the body {np.sqrt(tr(n[b]**2, f[b]))*1e6:.1f} uVrms over 0.5-100 Hz")
+    mc = grab("sup_rld_mc", "v(bd)")
+    print(f"    mismatch, {len(mc)} samples: body at {mc.mean()*1e3:.1f} mV, sigma {mc.std(ddof=1)*1e3:.1f} mV")
+    print("    saturated, body at 0 V / 1.2 V: " + " / ".join(f"{x*1e6:.2f} uA" for x in grab("sup_rld_fault", "i(vbd)"))
+          + f"; gate current of the sense input's twin {abs(grab('sup_rld_typ', 'i(vmid)')[0])*1e15:.0f} fA")
+    t, b, o = ch.load("sup_rld_su", 2)
+    off = np.abs(b - b[-1]) > 6e-3
+    print(f"    body from 0 V: within 6 mV after {t[len(t) - np.argmax(off[::-1])]*1e3:.2f} ms, peak {b.max()*1e3:.0f} mV")
+
+
+REPORT = {"bias": report_bias, "bandgap": report_bandgap, "ldo": report_ldo, "osc": report_osc, "rld": report_rld}
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Support circuits in SG13G2: bias, bandgap, regulator, oscillator")
+    ap = argparse.ArgumentParser(description="Support circuits in SG13G2: bias, bandgap, regulator, oscillator, right-leg drive")
     ap.add_argument("--only", choices=list(PARTS), help="run one circuit")
     ap.add_argument("--parse-only", action="store_true", help="analyse the outputs of the last run")
     ap.add_argument("--jobs", type=int, default=4, help="circuits simulated at the same time")
