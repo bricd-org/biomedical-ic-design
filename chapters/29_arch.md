@@ -69,9 +69,9 @@ The channel's CMRR has an intrinsic part and a part lost to the source ([Chapter
 
 ## <span class="secnum">29.3</span>Power, area and data rate
 
-**Power.** Per channel ([Figure 29.3](#fig-29-3)b): the LNA's 2 µA (2.4 µW), the ΔΣ converter (1.9 µW, in ECG/EEG mode), the PGA (0.6 µW), a share of the right-leg drive, bias and LDOs (0.6 µW), the 3.3 V servo integrator (0.33 µW), choppers and ripple loop (0.3 µW), impedance boosting (0.3 µW), feature extraction and decimation (0.3 µW), and the filter and SAR shares. That totals **6.8 µW in ECG/EEG mode** and **4.9 µW in EMG mode**, against the 10 µW target: about 3 µW of margin, all of it estimate until the labs measure the blocks.
+**Power.** Per channel ([Figure 29.3](#fig-29-3)b): the LNA's 2 µA (2.4 µW), the ΔΣ converter (1.9 µW, in ECG/EEG mode), the PGA (0.6 µW), a share of the support circuits (1.4 µW) and of the right-leg drive (0.3 µW, assuming 2 µA for its amplifier), the 3.3 V servo integrator (0.33 µW), choppers and ripple loop (0.3 µW), impedance boosting (0.3 µW), feature extraction and decimation (0.3 µW), and the filter and SAR shares. That totals **7.9 µW in ECG/EEG mode** and **6.0 µW in EMG mode**, against the 10 µW target. The 2 µW of margin has to cover the errors in all these numbers, some simulated and some estimated, until the labs measure the blocks.
 
-**The support circuits, checked.** Chapters [5]({% link chapters/05_devices.md %}), [17]({% link chapters/17_cdac.md %}) and [27]({% link chapters/27_soc.md %}) now give simulated first designs: 0.3 µA for the bias generator, 1.1 µA for the bandgap, 1.5 µA for each of three regulators, and 3.2 µA for an RC oscillator ([Figure 29.5](#fig-29-5)) if no external clock is available. That is 9.1 µA, 11 µW, or **1.4 µW per channel**, more than the 0.6 µW this budget gives to them and the right-leg drive together. The channel would then total about 8 µW, still inside the 10 µW target. An external clock saves a third of the 11 µW.
+**The support circuits.** Chapters [5]({% link chapters/05_devices.md %}), [17]({% link chapters/17_cdac.md %}) and [27]({% link chapters/27_soc.md %}) and [Figure 29.5](#fig-29-5) give simulated first designs: 0.31 µA for the bias generator, 1.13 µA for the bandgap, 1.53 µA for each of three regulators, and 3.24 µA for the RC oscillator. That is 9.3 µA, 11 µW, or 1.4 µW for each of the eight channels, the third-largest item in the budget. It is easy to underestimate, because no single channel owns it. Two things follow. An external clock removes the oscillator and saves 0.5 µW per channel. And the shared part does not shrink when channels are switched off: eight channels take 63 µW, but four take 38 µW, not half of it.
 
 **Area.** The input capacitors dominate: two 20 pF MIM capacitors per channel (0.027 mm²), the anti-alias filter's capacitors (about 0.03 mm²), the servo and boosting capacitors, the LNA, PGA and ΔΣ transistors. With routing, about 0.14 mm² per channel, 1.15 mm² for eight. The SAR, references, bias, LDOs and right-leg drive add about 0.2 mm², the digital back end about 0.3 mm²: **about 1.7 mm² of core**, plus the pad ring.
 
@@ -102,7 +102,7 @@ The demo below holds the two budgets of [Figure 29.3](#fig-29-3). Change the LNA
 | Input impedance | ≥ 2.5 MΩ; ≥ 100 MΩ for dry | 6.25 MΩ chopped; about 200 MΩ boosted | 9, 10 |
 | ECG/EEG converter | 16 bits | incremental ΔΣ, 16.5 bits at 500 S/s | 13, 19, 20 |
 | EMG/spike converter | 12 bits | asynchronous SAR, ENOB ≥ 11, 16 kS/s shared (32 kS/s for one spike channel) | 13–18 |
-| Power per channel | < 10 µW | 6.8 µW (ECG/EEG), 4.9 µW (EMG) | 6, 14, 18, 20, 29 |
+| Power per channel | < 10 µW | 7.9 µW (ECG/EEG), 6.0 µW (EMG) | 5, 6, 14, 17, 18, 20, 27, 29 |
 | Supply, process | 1.2 V, SG13G2 | 1.2 V core, 3.3 V servo, IHP SG13G2 | 5, 10, 30 |
 | Data out | SPI | features 0.3–12.5 kb/s; raw ≤ 384 kb/s | 27 |
 
@@ -168,7 +168,7 @@ The first silicon is a test chip: the product's blocks plus the access needed to
 <div class="tbox tbox-insight" markdown="1">
 <div class="tbox-title">What this means for your design</div>
 
-On paper the assembled chain meets every target. Noise is 0.51 µVrms with wet electrodes and 1.26 µVrms with dry ones, the CMRR test passes with 24 dB of margin, and the power is 6.8 µW per channel. The margins sit in different places: noise is tight only with dry electrodes, and there the electrodes dominate; CMRR has plenty; power has 3 µW, all of it estimate. Replace each estimate with a lab measurement as the labs are done, and keep the budget tables in `figsrc/ch29_figs.py` up to date.
+On paper the assembled chain meets every target. Noise is 0.51 µVrms with wet electrodes and 1.26 µVrms with dry ones, the CMRR test passes with 24 dB of margin, and the power is 7.9 µW per channel. The margins sit in different places: noise is tight only with dry electrodes, and there the electrodes dominate; CMRR has plenty; power has 2 µW, and several of its blocks are still estimates. Replace each estimate with a lab measurement as the labs are done, and keep the budget tables in `figsrc/ch29_figs.py` up to date.
 
 </div>
 
@@ -200,7 +200,7 @@ Edit the `NOISE` and `POWER` tables in `figsrc/ch29_figs.py` with your own lab r
 
 - Noise: 0.51 µVrms (wet) and 1.26 µVrms (dry) against 1.5 µVrms; with dry electrodes the electrodes take 91 % of the noise power.
 - CMRR: chopping, boosting and a right-leg drive of loop gain 100 pass the ECG test with 24 dB of margin; the common-mode impedance requirement is about 12 MΩ with the right-leg drive.
-- Power: 6.8 µW per channel in ECG/EEG mode and 4.9 µW in EMG mode, against 10 µW.
+- Power: 7.9 µW per channel in ECG/EEG mode and 6.0 µW in EMG mode, against 10 µW; bias, reference, regulators and clock take 1.4 µW of it.
 - About 1.7 mm² of core; features 0.3–12.5 kb/s over SPI.
 - One 1.024 MHz reference clocks everything, so the chopper ripple aliases to a constant; floorplan and pinout keep the inputs and the digital at opposite edges.
 - ECG/EEG to the incremental ΔΣ, EMG/spikes to the shared SAR, as Part III's budgets require.

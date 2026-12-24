@@ -12,11 +12,17 @@ NOISE = [  # (source, wet uVrms, dry uVrms), input-referred over 0.5-100 Hz
     ("PGA (Ch 11)", 0.02, 0.02),
     ("ΔΣ ADC, 16 b (Ch 20)", 0.006, 0.006),
 ]
+# support circuits simulated by labs/spice/sg13_support.py, supply current in uA: bias generator (Ch 5), bandgap (Ch 17),
+# three regulators (Ch 27), RC oscillator (Ch 29); one set serves eight channels at 1.2 V
+SUPPORT = {"bias": 0.31, "bandgap": 1.13, "regulators": 3 * 1.53, "oscillator": 3.24}
+P_SUP = 1.2 * sum(SUPPORT.values()) / 8
+P_RLD = 1.2 * 2.0 / 8                       # right-leg drive amplifier, 2 uA: an estimate
 POWER = [  # (block, uW in ECG/EEG mode, uW in EMG mode)
     ("LNA OTA, 2 µA (Ch 6–8)", 2.4, 2.4),
     ("ΔΣ ADC (Ch 20)", 1.9, 0.0),
     ("PGA (Ch 11)", 0.6, 0.6),
-    ("shared: RLD, bias, LDOs (÷8)", 0.6, 0.6),
+    ("bias, bandgap, LDOs, clock (÷8)", P_SUP, P_SUP),
+    ("right-leg drive (÷8)", P_RLD, P_RLD),
     ("DC servo, 3.3 V (Ch 10)", 0.33, 0.33),
     ("choppers and ripple loop (Ch 9)", 0.3, 0.3),
     ("impedance boosting (Ch 10)", 0.3, 0.3),
@@ -49,7 +55,7 @@ def fig():
     finish(a1, xlabel="Noise power, 0.5–100 Hz (µV²)", legend=True, loc="upper right")
     a1.legend(loc="upper right", fontsize=5.4)
     panel(a1, "a")
-    cols2 = [C1, C4, C2, GRAPHITE, C3, C5, AMBER, MUTED, PALE, BROWN]
+    cols2 = [C1, C4, C2, GRAPHITE, C3, C5, AMBER, MUTED, PALE, BROWN, SLATE]
     for j, idx in enumerate((1, 2)):
         left = 0.0
         for k, row in enumerate(POWER):
@@ -117,5 +123,8 @@ def level_diagram():
 
 if __name__ == "__main__":
     print("wet %.2f dry %.2f uVrms; power ECG/EEG %.2f EMG %.2f uW" % totals())
+    pe = totals()[2]; sh = 8 * (P_SUP + P_RLD)
+    print("support %.2f uA = %.1f uW, %.2f uW per channel; eight channels %.0f uW, four %.0f uW (%.1f uW of it shared)"
+          % (sum(SUPPORT.values()), 8 * P_SUP, P_SUP, 8 * pe, 4 * (pe - P_SUP - P_RLD) + sh, sh))
     fig()
     print(level_diagram())

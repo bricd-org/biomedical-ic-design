@@ -379,8 +379,10 @@ Open: the single-fault d.c. patient-current limit in Table B.4 is still blank (b
   bandgap (17.6), regulator (27.4), RC oscillator (29.6). Design parameters are at the top of the script. Two traps:
   a thin-oxide start-up device leaked enough to bend the bandgap by 14 mV, and time steps above about 1 ns make the
   oscillator's latch sit on its metastable point, so it seems to stop. The regulator and the oscillator use ideal
-  reference and bias currents. Section 29.3 says openly that these circuits need 1.4 µW per channel, more than the
-  0.6 µW in the budget figure; the budget figure itself is unchanged.
+  reference and bias currents. They need 1.4 µW per channel, more than the 0.6 µW that
+  the budget first gave to them and the right-leg drive together. On 24 Dec 2026 the budget was changed to 1.39 µW plus
+  0.3 µW for the right-leg drive (2 µA, an estimate): 7.9 µW per channel in ECG/EEG mode, 6.0 µW in EMG mode, 63 µW for
+  eight channels (was 6.8, 4.9 and 54). Ch 25, 32, 33, Table B.5, the budget demo and `ch29_chip.svg` follow it.
 - **Chapter 21**: worked designs for direct digitisation and VCO-based ADCs, new Section 21.3 on noise-shaping SAR and
   zoom converters (old 21.3-21.5 are now 21.4-21.6), models in `figsrc/ch21_designs_figs.py`.
 - **Chapter 28**: source sizing, phase calibration, baseline cancellation, duty cycling (`figsrc/ch28_design_figs.py`).

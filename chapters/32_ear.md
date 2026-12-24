@@ -87,7 +87,7 @@ The contact impedance enters twice, setting the common mode and converting it, s
 </div>
 
 <figure id="fig-32-2">
-  <img src="{{ '/assets/figs/ch32_system.svg' | relative_url }}" style="width:720px" alt="50 Hz interference on the signal against common-mode input impedance for wet contacts with the standards' imbalance and for dry ear contacts, 3.4 microvolts against 0.019 microvolts at 200 megaohms; and stacked average power of an earpiece for three configurations: 583, 282 and 74 microwatts">
+  <img src="{{ '/assets/figs/ch32_system.svg' | relative_url }}" style="width:720px" alt="50 Hz interference on the signal against common-mode input impedance for wet contacts with the standards' imbalance and for dry ear contacts, 3.4 microvolts against 0.019 microvolts at 200 megaohms; and stacked average power of an earpiece for three configurations: 594, 293 and 85 microwatts">
   <figcaption><span class="capnum">Figure 32.2.</span> <strong>At the ear the contacts set the mains, and the light and the radio set the power.</strong> (a) 50 Hz on the signal against the common-mode input impedance, with Chapter 12's right-leg drive and 100 dB of intrinsic CMRR, for wet contacts with the standards' 40.7 kΩ imbalance and for the dry ear contacts of Worked Example 32.2; dotted, the boosted input and the limit of 5 pF of pads; dashed, the 0.5 µVrms ear-EEG target. (b) Average power of the earpiece of Worked Example 32.4 in three configurations: front-end, PPG LEDs, and the radio's bits and connection events; the accelerometer and the radio's processor are left out. From <code>figsrc/ch32_figs.py</code>.</figcaption>
 </figure>
 
@@ -125,7 +125,7 @@ Take, as an illustration, an infrared pulse of 1.0 % of its steady level and a r
 
 - **Resolution.** At 25 points per unit of $$R$$, ±1 point needs $$R$$ to ±0.04: 8 % of $$R$$ at 97.5 %, 4 % at 85 % ($$R = 1$$). Split between the wavelengths, the red pulse must be known to $$2.8\times10^{-4}$$ of its steady level, 71 dB below it, at any saturation. A 12-bit converter with that level at half scale quantises to $$1.4\times10^{-4}$$ per sample, and to $$1.0\times10^{-5}$$ over a 4 s window at 100 S/s: the bits are not the limit.
 - **What the ratio cannot cancel**: anything that adds to a steady level without pulsing. Ambient light adds the same photocurrent at both wavelengths. If the red level is half the infrared and the ambient adds 10 % to it, and so 5 % to the infrared, $$R$$ reads 4.5 % low and 85 % reads 86.1 %: high, the wrong way for an alarm. Subtract an LED-off sample, through the same chain, next to every LED sample.
-- **The light.** Two LEDs pulsed at 10 mA for 50 µs, 100 times a second each, from 3.3 V (assumed values), draw 330 µW, six times the 54 µW of all eight EEG channels: one flash takes 1.65 µJ, 121 times the 13.6 nJ of one EEG sample of one channel at 6.8 µW and 500 S/s. At 25 S/s and 25 µs they draw 41 µW, still enough for the heart rate and the saturation; beat-to-beat intervals then need the peak interpolation of [Chapter 24]({% link chapters/24_ecg.md %}), and the shorter pulse collects half the charge, 3 dB of signal-to-noise ratio if the receiver's noise is white.
+- **The light.** Two LEDs pulsed at 10 mA for 50 µs, 100 times a second each, from 3.3 V (assumed values), draw 330 µW, five times the 63 µW of all eight EEG channels: one flash takes 1.65 µJ, 105 times the 15.7 nJ of one EEG sample of one channel at 7.9 µW and 500 S/s. At 25 S/s and 25 µs they draw 41 µW, still enough for the heart rate and the saturation; beat-to-beat intervals then need the peak interpolation of [Chapter 24]({% link chapters/24_ecg.md %}), and the shorter pulse collects half the charge, 3 dB of signal-to-noise ratio if the receiver's noise is white.
 
 Spend the design effort on the LED duty cycle and on keeping light that does not pulse away from the photodiode.
 
@@ -144,7 +144,7 @@ One earpiece records four ear-EEG channels against a common reference, decimated
 
 - **Raw.** EEG 16.0 kb/s, PPG at 100 S/s 3.2 kb/s, motion 4.8 kb/s, contact and temperature 0.27 kb/s: 25.2 kb/s, two 244-byte notifications per event at a 100 ms interval. The radio takes 126 µW for the bits and 100 µW for the events.
 - **Features.** Six band powers per channel every 2 s as 8-bit log codes ([Chapter 25]({% link chapters/25_eeg.md %}#features-out)), beat times, SpO<sub>2</sub> and perfusion every second, temperature, activity and contact codes, and an 8-byte header per event: 187 b/s, 135 times less. Sent every 2 s, they cost 0.9 µW in bits and 5 µW in events.
-- **The whole earpiece** ([Figure 32.2](#fig-32-2)b). Streaming everything with PPG at 100 S/s: 27 µW for the four EEG channels at 6.8 µW each, 330 µW for the LEDs and 226 µW for the radio, 583 µW, which empties the 40 mAh, 3.7 V cell of [Figure 1.2]({% link chapters/01_why.md %}#fig-1-2) in 10.6 days. Streaming with PPG at 25 S/s: 282 µW, 22 days. Features out and PPG at 25 S/s: 74 µW, 83 days. The accelerometer and the radio's processor come on top.
+- **The whole earpiece** ([Figure 32.2](#fig-32-2)b). Streaming everything with PPG at 100 S/s: 38 µW for the four EEG channels (6.2 µW each, plus 13.5 µW of support circuits and right-leg drive that the whole chip shares), 330 µW for the LEDs and 226 µW for the radio, 594 µW, which empties the 40 mAh, 3.7 V cell of [Figure 1.2]({% link chapters/01_why.md %}#fig-1-2) in 10.4 days. Streaming with PPG at 25 S/s: 293 µW, 21 days. Features out and PPG at 25 S/s: 85 µW, 72 days. The accelerometer and the radio's processor come on top.
 
 The LEDs and the radio decide the battery, and features turn the radio from the second-largest consumer into the smallest. They also move the artefact cancellation of [Chapter 31]({% link chapters/31_quality.md %}) into the earpiece, because its references no longer leave it. Keep raw data on demand, for the night a clinician will read.
 
@@ -153,7 +153,7 @@ The LEDs and the radio decide the battery, and features turn the radio from the 
 <div class="tbox tbox-insight" markdown="1">
 <div class="tbox-title">What this means for your design</div>
 
-Ear-EEG needs about a third of the input noise that scalp EEG needs, and with dry contacts the electrodes, not the amplifier, set it: invest in the contact, its area and its fit, and narrow the band to what the application uses. Dry contacts also make the mains a contact problem: boost the input impedance, keep the right-leg drive on, keep 50 and 60 Hz outside the band, and track each contact's quadrature impedance with a calibrated phase. Form pairs digitally, digitise in the earpiece, run every sensor from one clock, and budget the light and the radio before the front-end: slower LED pulses and features instead of samples take the example earpiece from 583 µW to 74 µW.
+Ear-EEG needs about a third of the input noise that scalp EEG needs, and with dry contacts the electrodes, not the amplifier, set it: invest in the contact, its area and its fit, and narrow the band to what the application uses. Dry contacts also make the mains a contact problem: boost the input impedance, keep the right-leg drive on, keep 50 and 60 Hz outside the band, and track each contact's quadrature impedance with a calibrated phase. Form pairs digitally, digitise in the earpiece, run every sensor from one clock, and budget the light and the radio before the front-end: slower LED pulses and features instead of samples take the example earpiece from 594 µW to 85 µW.
 
 </div>
 
@@ -182,7 +182,7 @@ Comparing ear-EEG with scalp EEG by amplitude alone. Short within-ear pairs reco
 - Dry contacts set the common mode and convert it: with the right-leg drive and 200 MΩ, 3.4 µVrms of 50 Hz reaches the signal, 180 times the wet case; 0.5 µVrms would need 1.4 GΩ. Keep the mains outside the band.
 - A 51.2 kHz tone sees a dry contact's series resistance and capacitance, not the resistance that makes the noise: track the quadrature part, with a calibrated phase.
 - SpO<sub>2</sub> ≈ 110 − 25R; ±1 point needs the red pulse to $$2.8\times10^{-4}$$ of its steady level, which the bits easily give; unsubtracted ambient light reads high.
-- Two LEDs at 10 mA, 50 µs and 100 S/s draw 330 µW, six times all eight EEG channels; with features and slower light the earpiece needs 74 µW instead of 583 µW.
+- Two LEDs at 10 mA, 50 µs and 100 S/s draw 330 µW, five times all eight EEG channels; with features and slower light the earpiece needs 85 µW instead of 594 µW.
 - Digitise at the ear, compute and transmit away from it, and clock every sensor from one source.
 
 </div>

@@ -359,7 +359,7 @@ def numbers():
     print("  0.25 dB steps: rounding error %.3f dB rms" % (0.25 / np.sqrt(12)))
     print("  FFT buffer, 2 s at 250 S/s: %d words/ch, %d kbit for 8 ch at 16 b; filter bank state 5 bands x 4 words x 24 b"
           " x 8 ch = %d bit" % (500, 8 * 500 * 16 / 1000, 5 * 4 * 24 * 8))
-    print("  AFE power 8 x 6.8 uW = %.1f uW" % (8 * 6.8))
+    print("  AFE power 8 x 7.87 uW = %.1f uW" % (8 * 7.87))
 
 
 if __name__ == "__main__":

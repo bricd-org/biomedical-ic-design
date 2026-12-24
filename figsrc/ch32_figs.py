@@ -92,7 +92,8 @@ def contact():
 # ------------------------------------------------------------------ Worked Example 32.3: SpO2 and the LEDs
 PI_IR, PI_RED = 0.010, 0.005               # AC/DC of the two wavelengths (illustrative)
 I_LED, V_LED, T_P, FS_PPG = 10e-3, 3.3, 50e-6, 100.0   # LED pulse current, supply, width, rate per LED (assumed)
-P_CH, FS_EEG = 6.8e-6, 500.0               # Chapter 29: power per channel in EEG mode, sample rate
+P_CH, FS_EEG = 7.87e-6, 500.0              # Chapter 29: power per channel in EEG mode, sample rate
+P_SHARED = 13.5e-6                         # Chapter 29: support circuits and right-leg drive of the whole chip, in P_CH as 1/8
 
 
 def spo2(r):
@@ -150,7 +151,7 @@ def radio(rate, t_ci):
 
 def configs():
     """(label, AFE, LEDs, radio bits, radio events) in W."""
-    afe = N_EEG * P_CH
+    afe = N_EEG * (P_CH - P_SHARED / 8) + P_SHARED
     _, r_raw = raw_rate()
     _, r_raw_slow = raw_rate(25.0)
     _, r_feat = feature_rate()
