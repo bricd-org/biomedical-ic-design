@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 270" width="720" height="270" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif">
+  <title>A constant-gm bias generator: two NMOS devices of ratio 1 to 8 with a source resistor, a PMOS mirror, an output device, and a start-up circuit that switches itself off</title>
+  <path d="M40 26 H640" stroke="#1D2A30" stroke-width="2" fill="none"/>
+  <text x="646" y="30" font-size="10" fill="#1D2A30" text-anchor="start" font-weight="700">V<tspan font-size="7" dy="2.5">DD</tspan><tspan dy="-2.5">&#8203;</tspan> = 1.2 V</text>
+  <path d="M300 26 V46" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M300 46 V57 H293 M300 86 V75 H293 M293 53 V79 M289 55 V77" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <circle cx="286.5" cy="66" r="2.5" fill="#fff" stroke="#1D2A30" stroke-width="1.4"/>
+  <path d="M284 66 H278" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <text x="308" y="70" font-size="9.5" fill="#1D2A30" text-anchor="start" font-weight="700">M3</text>
+  <path d="M420 26 V46" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M420 46 V57 H413 M420 86 V75 H413 M413 53 V79 M409 55 V77" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <circle cx="406.5" cy="66" r="2.5" fill="#fff" stroke="#1D2A30" stroke-width="1.4"/>
+  <path d="M404 66 H398" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <text x="428" y="70" font-size="9.5" fill="#1D2A30" text-anchor="start" font-weight="700">M4</text>
+  <path d="M540 26 V46" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M540 46 V57 H533 M540 86 V75 H533 M533 53 V79 M529 55 V77" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <circle cx="526.5" cy="66" r="2.5" fill="#fff" stroke="#1D2A30" stroke-width="1.4"/>
+  <path d="M524 66 H518" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <text x="548" y="70" font-size="9.5" fill="#1D2A30" text-anchor="start" font-weight="700">M5</text>
+  <path d="M278 66 H272 V100" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M398 66 H392 V100" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M518 66 H512 V100" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M272 100 H420 M420 100 H512" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <circle cx="420" cy="100" r="2.6" fill="#1D2A30"/>
+  <circle cx="392" cy="100" r="2.6" fill="#1D2A30"/>
+  <rect x="296" y="98" width="8" height="4" fill="#fff"/>
+  <path d="M300 86 V140" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M420 86 V140" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M300 140 V151 H307 M300 180 V169 H307 M307 147 V173 M311 149 V171" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M311 160 H322" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M420 140 V151 H413 M420 180 V169 H413 M413 147 V173 M409 149 V171" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M409 160 H398" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M322 160 H398" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M300 130 H334 V160" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <circle cx="300" cy="130" r="2.6" fill="#1D2A30"/>
+  <circle cx="334" cy="160" r="2.6" fill="#1D2A30"/>
+  <text x="290" y="164" font-size="9.5" fill="#1D2A30" text-anchor="end" font-weight="700">M1, 1×</text>
+  <text x="428" y="164" font-size="9.5" fill="#1D2A30" text-anchor="start" font-weight="700">M2, <tspan font-style="italic">K</tspan>× = 8×</text>
+  <path d="M300 180 V186 M292 186 H308 M295 189.5 H305 M298 193 H302" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M420 180 V192.0 M420 222.0 V234" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <rect x="414" y="192.0" width="12" height="30" rx="2" fill="#fff" stroke="#1D2A30" stroke-width="1.5"/>
+  <text x="431" y="210.5" font-size="10" fill="#1D2A30" text-anchor="start" font-style="italic">R<tspan font-size="7" dy="2.5">s</tspan><tspan dy="-2.5">&#8203;</tspan> <tspan font-style="normal" font-size="9">702 kΩ</tspan></text>
+  <path d="M420 234 V240 M412 240 H428 M415 243.5 H425 M418 247 H422" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <text x="340" y="154" font-size="9" fill="#1F64A8" text-anchor="start" font-weight="700">n</text>
+  <text x="426" y="95" font-size="9" fill="#1F64A8" text-anchor="start" font-weight="700">p</text>
+  <path d="M540 86 V124" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M540 132 l-4 -9 h8 z" fill="#9A6212"/>
+  <text x="540" y="148" font-size="10.5" fill="#9A6212" text-anchor="middle" font-style="italic">I<tspan font-size="7" dy="2.5">out</tspan><tspan dy="-2.5">&#8203;</tspan> <tspan font-style="normal">= 100 nA</tspan></text>
+  <text x="540" y="163" font-size="9" fill="#56656B" text-anchor="middle">and more copies</text>
+  <rect x="52" y="40" width="176" height="196" rx="4" fill="none" stroke="#9A6212" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="140" y="252" font-size="9.5" fill="#9A6212" text-anchor="middle" font-weight="700">start-up: off once n has risen</text>
+  <path d="M104 26 V60" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <rect x="89" y="60" width="30" height="40" rx="2" fill="#fff" stroke="#1D2A30" stroke-width="1.5"/>
+  <text x="104" y="77" font-size="7.5" fill="#1D2A30" text-anchor="middle">3 PMOS</text>
+  <text x="104" y="87" font-size="7.5" fill="#1D2A30" text-anchor="middle">diodes</text>
+  <path d="M104 100 V172" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M104 172 V183 H111 M104 212 V201 H111 M111 179 V205 M115 181 V203" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M115 192 H126" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M104 212 V218 M96 218 H112 M99 221.5 H109 M102 225 H106" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M126 192 H252 V130 H300" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <text x="96" y="196" font-size="9.5" fill="#1D2A30" text-anchor="end" font-weight="700">S4</text>
+  <path d="M196 114 V125 H189 M196 154 V143 H189 M189 121 V147 M185 123 V145" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M185 134 H174" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M104 134 H174" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <circle cx="104" cy="134" r="2.6" fill="#1D2A30"/>
+  <path d="M196 154 V160 M188 160 H204 M191 163.5 H201 M194 167 H198" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M196 114 V100 H272" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <circle cx="272" cy="100" r="2.6" fill="#1D2A30"/>
+  <text x="204" y="138" font-size="9.5" fill="#1D2A30" text-anchor="start" font-weight="700">S5</text>
+</svg>

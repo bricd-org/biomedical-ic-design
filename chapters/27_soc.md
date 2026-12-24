@@ -20,7 +20,7 @@ On a wearable or implant, the radio usually costs more energy than the sensing; 
 - design power management with LDOs and energy harvesting;
 - compare BLE, backscatter and inductive data links;
 - size a BLE link for raw and feature streams: PHY, connection interval, payload, buffer and radio power;
-- introduce stimulation: current DACs and charge balance.
+- size a stimulator: supply voltage, charge balance and safe charge.
 
 </div>
 
@@ -70,7 +70,39 @@ When raw data must leave the chip, for clinical review or for training a classif
 
 A microvolt front-end needs a quiet supply. A low-dropout regulator (LDO) between the battery and the analog circuits suppresses the battery's and the digital circuits' noise, but adds its own: an LDO's output noise of a few tens of microvolts across the band is common, and it reaches the signal through the front-end's limited power-supply rejection. With 80 dB of PSRR, 30 µVrms becomes 3 nVrms at the input, which is harmless; with 40 dB it becomes 0.3 µVrms, a fifth of the EEG budget. Separate LDOs for the analog front-end, the converters and the digital logic, and a fully differential front-end, keep the PSRR high. Clock edges and digital switching currents must stay off the analog supply and substrate.
 
-Wearables run from small batteries, typically tens to hundreds of milliampere-hours. At 1.2 V and 100 µW for the whole chip, a 100 mAh cell lasts about 50 days. **Energy harvesting** (thermoelectric from body heat, photovoltaic, or radio-frequency power) delivers tens of microwatts at best on the body, which a feature-transmitting chip can live on and a raw-streaming one cannot.
+**What the battery does.** The supply a wearable chip sees is not quiet. A coin cell falls from 3.0 to about 2.0 V over its life and has an internal resistance of 10–20 Ω, more when cold or nearly empty. Each radio packet draws milliamperes from it, so the battery voltage dips at the packet rate, which is a few hertz to a few tens of hertz: inside the EEG band.
+
+<div class="tbox tbox-example" markdown="1">
+<div class="tbox-title">Worked Example 27.2 · A radio packet on the EEG supply</div>
+
+A 5 mA packet across 20 Ω of battery resistance is a **100 mV** dip. Three things stand between it and the input-referred signal: the regulator, the front-end's own supply rejection of 80 dB, and nothing else.
+
+- With 70 dB from the regulator, the dip is 32 µV on the 1.2 V rail and **3 nV** at the input.
+- With the regulator short of headroom, at 27 dB, it is 4.5 mV on the rail and **0.45 µV** at the input, a third of the EEG noise budget, at a rate that looks like a rhythm.
+- With 40 dB of front-end rejection and a healthy regulator, 0.32 µV.
+
+</div>
+
+**A regulator in SG13G2.** `labs/spice/sg13_support.py` simulates one: a 3.3 V thick-oxide PMOS pass device, an error amplifier with a 0.8 µA tail that compares a fraction of the output with the 1.0 V bandgap, and a 4.7 µF external capacitor. The reference and the amplifier's bias current are ideal here, so its numbers are the regulator's own:
+
+- it draws **1.5 µA** itself and holds 1.2 V within 0.8 mV from 10 to 200 µA of load;
+- its supply rejection at 50 Hz is 102 dB from a 3.0 V input, 70 dB from 1.8 V and only **27 dB** from 1.35 V ([Figure 27.3](#fig-27-3)a);
+- a load step from 20 to 150 µA, a digital block waking up, moves the output by 0.6 mV, without ringing (86° of phase margin);
+- its output noise is 16 µVrms from 0.5 to 100 Hz.
+
+The 1.35 V case is the one to remember. The output is only 1 mV off, and it stays within 1 % down to an input of 1.30 V, so a voltmeter would call this regulator healthy. But its error amplifier has run out of headroom and lost its gain, and the rejection went with it: 63 dB at 1.6 V, 57 dB at 1.5 V, 42 dB at 1.4 V. Below 1.3 V the output simply follows the battery. A datasheet's *dropout* voltage says where the output voltage fails; the rejection fails some 0.2 V earlier, so specify the headroom for rejection. This amplifier needs 1.6 V for 60 dB, which a coin cell gives to the end of its life. A supply closer to 1.2 V calls for an amplifier with a folded output stage.
+
+<figure id="fig-27-3">
+  <img src="{{ '/assets/figs/ch27_ldo.svg' | relative_url }}" style="width:720px" alt="Supply rejection of the regulator against frequency for inputs of 3.0, 1.8 and 1.35 volts, about 102, 70 and 27 decibels at low frequency; output voltage change of 0.6 millivolts during a 4 millisecond load step">
+  <figcaption><span class="capnum">Figure 27.3.</span> <strong>A regulator stops rejecting its supply before it stops regulating.</strong> (a) Supply rejection of the SG13G2 regulator at a 100 µA load for three input voltages; the dashed lines mark the mains, the chopper and the ΔΣ clock. (b) Output change for a load step from 20 to 150 µA and back, 1.8 V input. Reference and bias are ideal. Simulated with <code>labs/spice/sg13_support.py</code>, drawn by <code>figsrc/support_figs.py</code>.</figcaption>
+</figure>
+
+**Who starts first.** The bandgap of [Chapter 17]({% link chapters/17_cdac.md %}) removes only 32 dB of its own supply's ripple, so it should run from the regulated rail. But the regulator needs the bandgap to make that rail. Either a crude reference on the battery side starts the regulator, which then hands over to the bandgap, or the bandgap itself is built from thick-oxide devices and runs from the battery. Whichever you choose, simulate the whole chain through a power-up, a brown-out and a restart.
+
+A linear regulator passes the load current straight through, so battery life follows from *current*, not power: the chip draws the same microamperes from a 3 V cell as from a 1.2 V one, and 60 % of the cell's energy at 3 V ends up as heat in the pass device. A switching converter recovers most of that, and brings back a ripple the regulator then has to remove; at 100 µA the simple solution usually wins.
+
+
+Wearables run from small batteries, typically tens to hundreds of milliampere-hours. At 1.2 V and 100 µW for the whole chip, 83 µA, a 100 mAh cell lasts about 50 days. **Energy harvesting** (thermoelectric from body heat, photovoltaic, or radio-frequency power) delivers tens of microwatts at best on the body, which a feature-transmitting chip can live on and a raw-streaming one cannot.
 
 ## <span class="secnum">27.5</span>Data links
 
@@ -98,7 +130,7 @@ $$L$$ is the ATT payload (20 or 244 bytes), $$N_\mathrm{pkt}$$ the packets per e
 </div>
 
 <div class="tbox tbox-example" markdown="1">
-<div class="tbox-title">Worked Example 27.2 · What one BLE link can carry</div>
+<div class="tbox-title">Worked Example 27.3 · What one BLE link can carry</div>
 
 A 244-byte notification on an encrypted link is 265 bytes on air with preamble, access address, header, MIC and CRC: 2.12 ms at 1 Mb/s. With the two 150 µs gaps and the central's 80 µs empty acknowledgement, one packet takes 2.50 ms, so the link tops out at $$244 \times 8 / 2.50\ \text{ms} \approx$$ **780 kb/s**. At 2 Mb/s the same packet takes 1.41 ms: about **1.4 Mb/s**. Those are ceilings. With the original 20-byte payload and a phone that allows four packets every 30 ms, the same radio carries $$4 \times 20 \times 8 / 30\ \text{ms} =$$ **21 kb/s**.
 
@@ -130,19 +162,58 @@ A 244-byte notification on an encrypted link is 265 bytes on air with preamble, 
 
 ## <span class="secnum">27.7</span>Stimulation
 
-Closed-loop devices, such as responsive neurostimulators and functional electrical stimulation, also *deliver* current through electrodes. A stimulator is a current-steering DAC that drives biphasic pulses: a cathodic phase that excites the tissue and an anodic phase that returns the charge. **Charge balance** is the safety requirement: any net charge left on the electrode drives electrochemical reactions that corrode the electrode and damage tissue. Matched current sources, passive shorting of the electrodes between pulses, and series DC-blocking capacitors keep the residual charge near zero. The recording front-end must also survive the stimulation artefact, volts at the electrode for milliseconds, which is where the large input range of direct-digitising front-ends ([Chapter 21]({% link chapters/21_bioadc.md %})) and the fast recovery of the servo loop ([Chapter 10]({% link chapters/10_dsl.md %})) matter. Sarpeshkar {% include cite.html keys="sarpeshkar" %} treats both the energy-efficient electronics and the systems around them.
+Closed-loop devices, such as responsive neurostimulators and functional electrical stimulation, also *deliver* current through electrodes ([Chapter 33]({% link chapters/33_closedloop.md %})). A stimulator is a current-steering DAC that drives **biphasic** pulses: a cathodic phase that excites the tissue and an anodic phase that takes the charge back. Current rather than voltage, because the electrode's impedance changes with time and the tissue responds to charge. Three questions size it.
+
+**How much voltage does it need?** The current flows through the access resistance $$R_\mathrm{S}$$ of electrode and tissue and charges the electrode's double-layer capacitance $$C_\mathrm{dl}$$ ([Figure 27.4](#fig-27-4)a):
+
+<div class="tbox tbox-keyeq" markdown="1">
+<div class="tbox-title">Key equation · Electrode voltage and leftover charge of a stimulation pulse</div>
+
+$$
+V_\mathrm{pk} = I R_\mathrm{S} + \frac{I\,t_\mathrm{p}}{C_\mathrm{dl}}, \qquad \Delta V_\mathrm{res} = \varepsilon\,\frac{I\,t_\mathrm{p}}{C_\mathrm{dl}}, \qquad I_\mathrm{net} = \varepsilon\,I\,t_\mathrm{p}\,f
+$$
+
+</div>
+
+$$t_\mathrm{p}$$ is the length of each phase, $$f$$ the pulse rate and $$\varepsilon$$ the relative mismatch between the two phases.
+
+<div class="tbox tbox-example" markdown="1">
+<div class="tbox-title">Worked Example 27.4 · 1 mA, 100 µs, 130 pulses per second</div>
+
+`figsrc/ch27_stim_figs.py` models a 6 mm² platinum contact as 1 kΩ in series with 1 µF.
+
+**Voltage.** The access resistance takes 1.0 V and the double layer 0.1 V, so the electrode needs **1.1 V** in each direction. Add about 0.2 V for each current source and a 1.2 V supply is already too small. With 3.3 V devices the same electrode takes up to about 2.6 mA; a 3 kΩ electrode, only 1 mA. This is why stimulators live on their own high-voltage supply.
+
+**Charge balance.** Two current sources matched to 1 % leave 1 nC after every pulse. That sounds harmless, but at 130 pulses per second it is a direct current of **130 nA**, and 1 mV per pulse adds up to 1.3 V after ten seconds. Shorting the electrode between pulses through a 1 kΩ switch discharges it with a time constant of 2 ms, and the voltage left after a pulse stays at 1 mV ([Figure 27.4](#fig-27-4)b).
+
+**Tissue.** The pulse carries 0.1 µC per phase, 1.7 µC/cm² on this contact.
+
+</div>
+
+<figure id="fig-27-4">
+  <img src="{{ '/assets/figs/ch27_stim.svg' | relative_url }}" style="width:720px" alt="Electrode voltage during a biphasic pulse: a step of one volt from the access resistance plus a ramp of a tenth of a volt from the double layer; the voltage left after each pulse grows past one volt in ten seconds without shorting and stays at one millivolt with shorting">
+  <figcaption><span class="capnum">Figure 27.4.</span> <strong>One per cent of mismatch is enough to polarise an electrode in seconds.</strong> (a) Voltage of a 1 kΩ, 1 µF electrode during a 1 mA, 100 µs biphasic pulse, with the part across the double layer. (b) Voltage left after each pulse at 130 pulses per second when the two phases differ by 1 %, with and without shorting the electrode between pulses. The model has no Faradaic path, so it shows the charge the circuit leaves, not the reactions that would then carry it away. Computed in <code>figsrc/ch27_stim_figs.py</code>.</figcaption>
+</figure>
+
+**What keeps it safe?** Charge left on the electrode drives electrochemical reactions that corrode the metal and damage tissue {% include cite.html keys="merrill2005" %}. Designs therefore keep several barriers, because each can fail: matched or calibrated current sources; shorting between pulses; and a **blocking capacitor** in series with each electrode, which makes a sustained direct current impossible even if a transistor fails short. The capacitor must be large, 1 µF here for another 0.1 V of swing, so it is an external part. A chip without one has to detect the fault instead.
+
+Charge per phase has two limits of its own, one for the metal and one for the tissue. *The metal:* with 0.2 ms pulses platinum delivers 50 to 150 µC/cm² of its geometric area before it starts to split water {% include cite.html keys="rose1990" %}. *The tissue:* for large electrodes, damage is commonly screened with Shannon's rule, $$\log_{10}D + \log_{10}Q < k$$, with the density $$D$$ in µC/cm² per phase and the charge $$Q$$ in µC per phase {% include cite.html keys="shannon1992" %}. A limit of $$k = 1.5$$ is the cautious choice; in the data behind the rule, damage appears from about 1.85. The contact above, at 1.7 µC/cm² and a score of −0.8, is far below both limits.
+
+**Do not use Shannon's rule for microelectrodes.** A 2000 µm² contact delivering 4 nC per phase scores −0.1 and seems just as safe. But 4 nC per phase is about where penetrating microelectrodes begin to damage tissue {% include cite.html keys="cogan2016" %}, and at 200 µC/cm² the contact also exceeds what platinum can deliver. Pulse rate and duty cycle matter too, and the rule contains neither. Treat all these figures as a first screening, and take the limits of a real stimulator from studies of its own electrode, tissue and pulse pattern.
+
+**What does the recording channel see?** A volt at the stimulating contact appears as millivolts to hundreds of millivolts at its neighbours, against microvolts of signal. An amplifier with a gain of 100 clips, and its servo loop starts integrating the artefact. Direct-digitising front-ends ([Chapter 21]({% link chapters/21_bioadc.md %})) have the range to ride through it; a conventional chain disconnects or shorts its input during the pulse, freezes the servo loop, and uses the fast-settle mode of [Chapter 10]({% link chapters/10_dsl.md %}) afterwards, which costs about 26 ms per stimulus ([Chapter 33]({% link chapters/33_closedloop.md %})). Both the stimulator and the recorder must be clocked from the same reference, so that the blanking falls exactly on the pulse. Sarpeshkar {% include cite.html keys="sarpeshkar" %} treats both the energy-efficient electronics and the systems around them.
 
 <div class="tbox tbox-insight" markdown="1">
 <div class="tbox-title">What this means for your design</div>
 
-Compute the features on chip and send them, with raw data only on demand and losslessly compressed: at nanojoules per radio bit, raw multichannel data costs ten times the front-end, features a small fraction of it. Give the analog front-end its own quiet LDO and keep its PSRR high. Choose the link from the data rate, not the other way round. If the device stimulates, design charge balance in from the start.
+Compute the features on chip and send them, with raw data only on demand and losslessly compressed: at nanojoules per radio bit, raw multichannel data costs ten times the front-end, features a small fraction of it. Give the analog front-end its own quiet LDO and keep its PSRR high. Choose the link from the data rate, not the other way round. Specify the regulator's headroom for supply rejection, not for output voltage: here 0.4 V, not 0.1 V. If the device stimulates, design charge balance in from the start, with more than one barrier.
 
 </div>
 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Open-BioAFE target</div>
 
-On chip: decimation, the feature paths of [Chapters 24–26]({% link chapters/24_ecg.md %}) (RR intervals, band powers, EMG features, spike times) and lossless difference coding for raw streams. Out: an SPI interface to an external BLE or backscatter radio, features by default (0.3–12.5 kb/s), raw data on demand, each with its signal-quality record (about 0.35 kb/s, [Chapter 31]({% link chapters/31_quality.md %})). Separate analog, converter and digital LDOs; front-end PSRR ≥ 80 dB. No stimulator in the first revision.
+On chip: decimation, the feature paths of [Chapters 24–26]({% link chapters/24_ecg.md %}) (RR intervals, band powers, EMG features, spike times) and lossless difference coding for raw streams. Out: an SPI interface to an external BLE or backscatter radio, features by default (0.3–12.5 kb/s), raw data on demand, each with its signal-quality record (about 0.35 kb/s, [Chapter 31]({% link chapters/31_quality.md %})). Separate analog, converter and digital LDOs (about 1.5 µA each, ≥ 60 dB of rejection at 50 Hz down to 1.6 V); front-end PSRR ≥ 80 dB. No stimulator in the first revision.
 
 </div>
 
@@ -171,6 +242,7 @@ Add a lossless Rice coder to `figsrc/ch27_figs.py` and measure its compression r
 - The front-end needs its own LDO and high PSRR: 80 dB turns 30 µV of supply noise into 3 nV.
 - Links: BLE (nanojoules per bit), backscatter (tens of picojoules), inductive for implants; the data rate chooses.
 - BLE carries about 780 kb/s at 1M and 1.4 Mb/s at 2M at best, tens of kb/s on default settings; raw ECG, EEG and EMG fit with long payloads, many-channel spikes do not. Long intervals and full packets save power; timestamp every packet with the sample counter.
-- Stimulators must be charge-balanced; the recording front-end must survive their artefacts.
+- A regulator loses its supply rejection (102 dB at 3.0 V, 27 dB at 1.35 V) well before its output voltage fails; give it headroom for rejection.
+- Stimulators must be charge-balanced: 1 % mismatch at 1 mA, 100 µs and 130 Hz is 130 nA of direct current, so short the electrode between pulses and add a blocking capacitor. The recording front-end must survive the artefact.
 
 </div>

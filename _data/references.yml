@@ -141,3 +141,21 @@
   text: "Yitzhak Mendelson. “Pulse oximetry: theory and applications for noninvasive monitoring.” *Clinical Chemistry*, 38(9):1601–1607, 1992."
 - key: budidha2014
   text: "Karthik Budidha and Panayiotis A. Kyriacou. “The human ear canal: investigation of its suitability for monitoring photoplethysmographs and arterial oxygen saturation.” *Physiological Measurement*, 35(2):111–128, 2014."
+- key: vittoz1977
+  text: "Eric Vittoz and Jean Fellrath. “CMOS analog integrated circuits based on weak inversion operations.” *IEEE Journal of Solid-State Circuits*, 12(3):224–231, 1977."
+- key: banba1999
+  text: "Hironori Banba et al. “A CMOS bandgap reference circuit with sub-1-V operation.” *IEEE Journal of Solid-State Circuits*, 34(5):670–674, 1999."
+- key: straayer2008
+  text: "Matthew Z. Straayer and Michael H. Perrott. “A 12-bit, 10-MHz bandwidth, continuous-time ΣΔ ADC with a 5-bit, 950-MS/s VCO-based quantizer.” *IEEE Journal of Solid-State Circuits*, 43(4):805–814, 2008."
+- key: fredenburg2012
+  text: "Jeffrey A. Fredenburg and Michael P. Flynn. “A 90-MS/s 11-MHz-bandwidth 62-dB SNDR noise-shaping SAR ADC.” *IEEE Journal of Solid-State Circuits*, 47(12):2898–2904, 2012."
+- key: chae2013
+  text: "Youngcheol Chae, Kamran Souri and Kofi A. A. Makinwa. “A 6.3 µW 20 bit incremental zoom-ADC with 6 ppm INL and 1 µV offset.” *IEEE Journal of Solid-State Circuits*, 48(12):3019–3027, 2013."
+- key: merrill2005
+  text: "Daniel R. Merrill, Marom Bikson and John G. R. Jefferys. “Electrical stimulation of excitable tissue: design of efficacious and safe protocols.” *Journal of Neuroscience Methods*, 141(2):171–198, 2005."
+- key: shannon1992
+  text: "Robert V. Shannon. “A model of safe levels for electrical stimulation.” *IEEE Transactions on Biomedical Engineering*, 39(4):424–426, 1992."
+- key: rose1990
+  text: "Timothy L. Rose and Lois S. Robblee. “Electrical stimulation with Pt electrodes. VIII. Electrochemically safe charge injection limits with 0.2 ms pulses.” *IEEE Transactions on Biomedical Engineering*, 37(11):1118–1120, 1990."
+- key: cogan2016
+  text: "Stuart F. Cogan, Kip A. Ludwig, Cristin G. Welle and Pavel Takmakov. “Tissue damage thresholds during therapeutic electrical stimulation.” *Journal of Neural Engineering*, 13(2):021001, 2016."

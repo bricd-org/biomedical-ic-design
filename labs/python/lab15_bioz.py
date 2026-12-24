@@ -50,9 +50,12 @@ def iq_measure(i_rms, vn, f_exc=50e3, fs=400e3, dur=10.0, bw=10.0, dz=None, seed
 
 def square_error(f_exc=50e3, k_max=199):
     """Square-wave excitation demodulated with a square-wave reference: harmonic k (odd) carries
-    current 1/k and reference weight 1/k, so the reading is sum Z(kf)/k^2 normalised by pi^2/8."""
+    current 1/k and reference weight 1/k, so I is the sum of Re Z(kf)/k^2, normalised by pi^2/8. The Q
+    reference is a quarter period late, which is k quarter periods of harmonic k, so in Q every
+    second harmonic counts with the opposite sign."""
     k = np.arange(1, k_max + 1, 2)
-    return np.sum(cole(k * f_exc) / k ** 2) / np.sum(1.0 / k ** 2)
+    z, sign = cole(k * f_exc), (-1.0) ** ((k - 1) // 2)
+    return np.sum((z.real + 1j * sign * z.imag) / k ** 2) / np.sum(1.0 / k ** 2)
 
 
 def main():

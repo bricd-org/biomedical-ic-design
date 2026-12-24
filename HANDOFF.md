@@ -372,6 +372,32 @@ The whole site was read and every worked example, figure script and Python lab w
 
 Open: the single-fault d.c. patient-current limit in Table B.4 is still blank (believed to be 50 µA; check the standard).
 
+## 2j. Five expansions (23 Dec 2026)
+
+- **Support circuits, simulated in SG13G2** (`labs/spice/sg13_support.py`, data in `figsrc/data/sg13_support_*.csv`,
+  plots `figsrc/support_figs.py`, schematics `figsrc/support_svg.py`): constant-gm bias (Section 5.6), current-mode
+  bandgap (17.6), regulator (27.4), RC oscillator (29.6). Design parameters are at the top of the script. Two traps:
+  a thin-oxide start-up device leaked enough to bend the bandgap by 14 mV, and time steps above about 1 ns make the
+  oscillator's latch sit on its metastable point, so it seems to stop. The regulator and the oscillator use ideal
+  reference and bias currents. Section 29.3 says openly that these circuits need 1.4 µW per channel, more than the
+  0.6 µW in the budget figure; the budget figure itself is unchanged.
+- **Chapter 21**: worked designs for direct digitisation and VCO-based ADCs, new Section 21.3 on noise-shaping SAR and
+  zoom converters (old 21.3-21.5 are now 21.4-21.6), models in `figsrc/ch21_designs_figs.py`.
+- **Chapter 28**: source sizing, phase calibration, baseline cancellation, duty cycling (`figsrc/ch28_design_figs.py`).
+- **Section 27.7**: stimulation with charge balance, supply voltage and charge limits (`figsrc/ch27_stim_figs.py`).
+- **Chapter 16**: transient-noise simulation (`labs/spice/sg13_compnoise.py`, plot `figsrc/ch16_noise_figs.py`).
+- **Errors found on the way and corrected:**
+  - Lab 7's low-noise mode was credited with 61 µVrms from the weak-inversion formula, but its wide tail switch puts
+    the input pair at IC = 21. Simulated: 145 +- 8 µVrms; with a 0.3/18 µm tail 69 +- 4. The key equation now has an
+    inversion factor. Lab 8 still uses 61 µV / 0.42 mV as its design values; 69 µV / 0.48 mV gives 11.1 bits, Lab 7's
+    tail 10.1.
+  - Lab 15, part 1: every second harmonic counts negatively in the Q output of a square-wave demodulator. The reading
+    is 40.5 ohm, -9.5 deg (was 40.8 ohm, -11.4 deg); part 2 always had it right.
+  - ngspice's `setseed` does not affect `trnoise`: parallel runs repeat the same noise. Add a different number of idle
+    trnoise sources to each run and check the correlation.
+- New references: vittoz1977, banba1999, straayer2008, fredenburg2012, chae2013, merrill2005, shannon1992,
+  rose1990, cogan2016. The charge limits in Section 27.7 were checked against the abstracts of the last three.
+
 ## 3. Decisions already made (do not re-litigate)
 
 - **No LaTeX book, no PDF.** The Markdown pages are the source; edit them directly.

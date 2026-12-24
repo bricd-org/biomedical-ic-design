@@ -90,7 +90,7 @@ def part_a():
 # ---------------------------------------------------------------- Part B: the behavioural converter
 NB, NCYC, RADIX = 12, 14, 1.8
 SIGMA_U = 0.0122
-SIG_LN, SIG_FAST, N_LN = 61e-6, 0.42e-3, 7
+SIG_LN, SIG_FAST, N_LN = 61e-6, 0.42e-3, 7     # input pair in weak inversion (Ch 16); 69e-6, 0.48e-3 as simulated
 VFS = 0.5                                      # +-0.5 V differential range
 KT_C = np.sqrt(2 * biosig.K_B * biosig.T_ROOM / CS)
 

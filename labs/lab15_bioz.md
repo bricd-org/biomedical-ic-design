@@ -33,9 +33,9 @@ The plot (`out/lab15_bioz.png`) shows the Cole plot and a recovered 0.5 Ω respi
 | Tissue at 50 kHz | 42.3 Ω, −12.0° | Section 28.2 |
 | Bipolar reading at 50 kHz, wet / dry electrodes | 2047 Ω / 10 134 Ω for 42 Ω of tissue | Section 28.2 |
 | ΔZ noise, 50 nV/√Hz in 10 Hz, at 10 / 50 / 500 µArms: simulated (formula) | 16.0 (15.8) / 3.21 (3.16) / 0.32 (0.32) mΩ | Worked Example 28.1 |
-| Square-wave excitation and reference | 40.8 Ω, −11.4°: 3.6 % low; noise ×1.11 | Section 28.4 |
+| Square-wave excitation and reference | 40.5 Ω, −9.5°: 4.2 % low; noise ×1.11 | Section 28.4 |
 
-The simulated resolution confirms the formula $$v_\mathrm{n}\sqrt{B}/I_\mathrm{rms}$$ of Worked Example 28.1. The square-wave error comes from the harmonics at 150, 250 kHz and above, where the tissue's impedance is lower; it depends on the tissue, which is why Chapter 28 calibrates against an on-chip resistor.
+The simulated resolution confirms the formula $$v_\mathrm{n}\sqrt{B}/I_\mathrm{rms}$$ of Worked Example 28.1. The square-wave error comes from the harmonics at 150, 250 kHz and above, where the tissue's impedance is lower. In the Q channel every second harmonic counts with the opposite sign, because a quarter-period delay is three quarter periods of the third harmonic. The error depends on the tissue, so an on-chip resistor, which has the same impedance at every harmonic, cannot calibrate it away; a pseudo-sine excitation reduces it.
 
 **Questions.**
 

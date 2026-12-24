@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300" font-family="'Libre Franklin', 'Helvetica Neue', Arial, sans-serif">
+  <title>A current-mode bandgap: an amplifier holds two branches at equal voltage, one with a single HBT and one with eight HBTs and a resistor; both carry parallel resistors, and a mirrored current makes the output voltage</title>
+  <path d="M150 26 H640" stroke="#1D2A30" stroke-width="2" fill="none"/>
+  <text x="646" y="30" font-size="10" fill="#1D2A30" text-anchor="start" font-weight="700">V<tspan font-size="7" dy="2.5">DD</tspan><tspan dy="-2.5">&#8203;</tspan> = 1.2 V</text>
+  <path d="M230 26 V46" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M230 46 V57 H223 M230 86 V75 H223 M223 53 V79 M219 55 V77" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <circle cx="216.5" cy="66" r="2.5" fill="#fff" stroke="#1D2A30" stroke-width="1.4"/>
+  <path d="M214 66 H208" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <text x="238" y="70" font-size="9.5" fill="#1D2A30" text-anchor="start" font-weight="700">P1</text>
+  <path d="M440 26 V46" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M440 46 V57 H433 M440 86 V75 H433 M433 53 V79 M429 55 V77" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <circle cx="426.5" cy="66" r="2.5" fill="#fff" stroke="#1D2A30" stroke-width="1.4"/>
+  <path d="M424 66 H418" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <text x="448" y="70" font-size="9.5" fill="#1D2A30" text-anchor="start" font-weight="700">P2</text>
+  <path d="M570 26 V46" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M570 46 V57 H563 M570 86 V75 H563 M563 53 V79 M559 55 V77" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <circle cx="556.5" cy="66" r="2.5" fill="#fff" stroke="#1D2A30" stroke-width="1.4"/>
+  <path d="M554 66 H548" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <text x="578" y="70" font-size="9.5" fill="#1D2A30" text-anchor="start" font-weight="700">P3</text>
+  <path d="M208 66 H202 V44" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M418 66 H412 V44" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M548 66 H542 V44" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M202 44 H542" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <rect x="226" y="42" width="8" height="4" fill="#fff"/>
+  <path d="M230 26 V46" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <rect x="436" y="42" width="8" height="4" fill="#fff"/>
+  <path d="M440 26 V46" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <circle cx="412" cy="44" r="2.6" fill="#1D2A30"/>
+  <path d="M312 138 H372 L342 94 Z" fill="#E4EEF8" stroke="#1D2A30" stroke-width="1.5"/>
+  <path d="M342 94 V44" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <circle cx="342" cy="44" r="2.6" fill="#1D2A30"/>
+  <text x="325" y="134" font-size="12" fill="#1D2A30" text-anchor="middle" font-weight="700">−</text>
+  <text x="359" y="134" font-size="12" fill="#1D2A30" text-anchor="middle" font-weight="700">+</text>
+  <path d="M325 138 V150 H230 M359 138 V150 H440" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <circle cx="230" cy="150" r="2.6" fill="#1D2A30"/>
+  <circle cx="440" cy="150" r="2.6" fill="#1D2A30"/>
+  <path d="M230 86 V150" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M440 86 V150" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <text x="236" y="144" font-size="9" fill="#1F64A8" text-anchor="start" font-weight="700">a</text>
+  <text x="428" y="144" font-size="9" fill="#1F64A8" text-anchor="start" font-weight="700">b</text>
+  <path d="M230 150 V226" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M230 226 V235 L220 244 M220 252 L230 261 V270" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M220 237 V259" stroke="#1D2A30" stroke-width="2.4" fill="none"/>
+  <path d="M220 248 H210 V231 H230" stroke="#1D2A30" stroke-width="1.3" fill="none"/>
+  <path d="M230 261 l-7.5 -2.2 l4 -4.6 z" fill="#1D2A30"/>
+  <circle cx="230" cy="231" r="2.6" fill="#1D2A30"/>
+  <path d="M230 270 V276 M222 276 H238 M225 279.5 H235 M228 283 H232" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <text x="239" y="251" font-size="9.5" fill="#1D2A30" text-anchor="start">Q<tspan font-size="7" dy="2.5">1</tspan><tspan dy="-2.5">&#8203;</tspan> 1×</text>
+  <path d="M230 158 H170 V180" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <circle cx="230" cy="158" r="2.6" fill="#1D2A30"/>
+  <path d="M170 180 V210.0 M170 240.0 V270" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <rect x="164" y="210.0" width="12" height="30" rx="2" fill="#fff" stroke="#1D2A30" stroke-width="1.5"/>
+  <text x="159" y="228.5" font-size="10" fill="#1D2A30" text-anchor="end" font-style="italic">R<tspan font-size="7" dy="2.5">2</tspan><tspan dy="-2.5">&#8203;</tspan></text>
+  <path d="M170 270 V276 M162 276 H178 M165 279.5 H175 M168 283 H172" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M440 150 V171.0 M440 201.0 V222" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <rect x="434" y="171.0" width="12" height="30" rx="2" fill="#fff" stroke="#1D2A30" stroke-width="1.5"/>
+  <text x="429" y="189.5" font-size="10" fill="#1D2A30" text-anchor="end" font-style="italic">R<tspan font-size="7" dy="2.5">1</tspan><tspan dy="-2.5">&#8203;</tspan></text>
+  <path d="M440 222 V226" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M440 226 V235 L430 244 M430 252 L440 261 V270" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M430 237 V259" stroke="#1D2A30" stroke-width="2.4" fill="none"/>
+  <path d="M430 248 H420 V231 H440" stroke="#1D2A30" stroke-width="1.3" fill="none"/>
+  <path d="M440 261 l-7.5 -2.2 l4 -4.6 z" fill="#1D2A30"/>
+  <circle cx="440" cy="231" r="2.6" fill="#1D2A30"/>
+  <path d="M440 270 V276 M432 276 H448 M435 279.5 H445 M438 283 H442" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <text x="449" y="251" font-size="9.5" fill="#1D2A30" text-anchor="start">Q<tspan font-size="7" dy="2.5">2</tspan><tspan dy="-2.5">&#8203;</tspan> 8×</text>
+  <path d="M440 158 H502 V180" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <circle cx="440" cy="158" r="2.6" fill="#1D2A30"/>
+  <path d="M502 180 V210.0 M502 240.0 V270" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <rect x="496" y="210.0" width="12" height="30" rx="2" fill="#fff" stroke="#1D2A30" stroke-width="1.5"/>
+  <text x="513" y="228.5" font-size="10" fill="#1D2A30" text-anchor="start" font-style="italic">R<tspan font-size="7" dy="2.5">2</tspan><tspan dy="-2.5">&#8203;</tspan></text>
+  <path d="M502 270 V276 M494 276 H510 M497 279.5 H507 M500 283 H504" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M570 86 V180" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M570 180 V210.0 M570 240.0 V270" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <rect x="564" y="210.0" width="12" height="30" rx="2" fill="#fff" stroke="#1D2A30" stroke-width="1.5"/>
+  <text x="581" y="228.5" font-size="10" fill="#1D2A30" text-anchor="start" font-style="italic">R<tspan font-size="7" dy="2.5">3</tspan><tspan dy="-2.5">&#8203;</tspan></text>
+  <path d="M570 270 V276 M562 276 H578 M565 279.5 H575 M568 283 H572" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <path d="M570 120 H616" stroke="#1D2A30" stroke-width="1.5" fill="none"/>
+  <circle cx="570" cy="120" r="2.6" fill="#1D2A30"/>
+  <circle cx="619" cy="120" r="3" fill="#fff" stroke="#1D2A30" stroke-width="1.4"/>
+  <text x="628" y="124" font-size="10.5" fill="#9A6212" text-anchor="start" font-style="italic">V<tspan font-size="7" dy="2.5">ref</tspan><tspan dy="-2.5">&#8203;</tspan> <tspan font-style="normal">= 1.0 V</tspan></text>
+</svg>

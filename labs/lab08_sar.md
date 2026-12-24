@@ -18,7 +18,7 @@ python labs/spice/lab8_sar.py --part b      # the behavioural converter only, no
 
 **Part A: the sampler (SG13G2).** One side of the differential input, 0.6 V ± 0.25 V, is sampled onto 4 pF at 16 kS/s by a 2/0.13 µm NMOS switch, first driven to 1.2 V, then bootstrapped as in [Figure 15.1]({% link chapters/15_switches.md %}#fig-15-1)b (ideal steering switches and a 200 fF bootstrap capacitor). The held samples of a coherent 812.5 Hz tone go through `adctest.py`.
 
-**Part B: the converter (Python).** Chapter 18's design: fourteen decisions with integer radix-1.8 weights (1, 2, 3, 5, 9, 17, 30, 55, … units, each at most one more than the sum below it, so no decision has negative redundancy), unit capacitors with σ<sub>u</sub> = 1.22 %, the differential kT/C noise of 4 pF per side, and the comparator of Lab 7: 61 µV of noise in its low-noise mode, 0.42 mV in its fast mode. The weights are read as designed or after a foreground calibration. The script sweeps how many of the last decisions use the low-noise mode, with the energies of Lab 7 (0.57 and 0.08 pJ) and 2.8 pJ for the DAC, logic and sampler.
+**Part B: the converter (Python).** Chapter 18's design: fourteen decisions with integer radix-1.8 weights (1, 2, 3, 5, 9, 17, 30, 55, … units, each at most one more than the sum below it, so no decision has negative redundancy), unit capacitors with σ<sub>u</sub> = 1.22 %, the differential kT/C noise of 4 pF per side, and Chapter 16's comparator with its input pair in weak inversion: 61 µV of noise in its low-noise mode, 0.42 mV in its fast mode. The weights are read as designed or after a foreground calibration. The script sweeps how many of the last decisions use the low-noise mode, with the energies of Lab 7 (0.57 and 0.08 pJ) and 2.8 pJ for the DAC, logic and sampler.
 
 **Expected results.**
 
@@ -31,7 +31,7 @@ python labs/spice/lab8_sar.py --part b      # the behavioural converter only, no
 | Walden FoM at 16 kS/s, 7 low-noise decisions | 3.1 fJ per step |
 | DNL / INL, calibrated, all decisions low-noise | −1.0 to +1.3 LSB / ±0.8 LSB |
 
-The redundancy of the lowest decisions, 0–4 LSB, is too small for the fast mode's 1.7 LSB rms of noise, whose peaks reach three or four times that, so the last decisions must be low-noise. Five of them just miss 11 effective bits (10.97); seven give 11.2, with some margin. That sets the design point of [Chapter 18]({% link chapters/18_sar.md %}): seven low-noise decisions, at least 11 effective bits, about 7.4 pJ per conversion.
+The redundancy of the lowest decisions, 0–4 LSB, is too small for the fast mode's 1.7 LSB rms of noise, whose peaks reach three or four times that, so the last decisions must be low-noise. Five of them just miss 11 effective bits (10.97); seven give 11.2, with some margin. That sets the design point of [Chapter 18]({% link chapters/18_sar.md %}): seven low-noise decisions, at least 11 effective bits, about 7.4 pJ per conversion. With the noise that [Lab 7]({% link labs/lab07_comparator.md %}) simulates for the current-limited comparator (69 µV, and about 0.5 mV in the fast mode) seven decisions still give 11.1; with Lab 7's wide tail switch (145 µV and about 1 mV) only 10.1. Change `SIG_LN` and `SIG_FAST` in the script to see it.
 
 **Questions.**
 

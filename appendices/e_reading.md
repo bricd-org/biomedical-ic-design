@@ -30,15 +30,15 @@ Mains coupling, the right-leg drive and the CMRR of real front-ends; shielding a
 
 ## <span class="secnum">E.4</span>Low-noise amplifiers
 
-The micropower instrumentation amplifier, the capacitive-feedback neural amplifier and the chopped readout ASIC that Part II builds on, and two analog design texts (Chapters 5–12).
+The micropower instrumentation amplifier, the capacitive-feedback neural amplifier and the chopped readout ASIC that Part II builds on, two analog design texts, and the original weak-inversion bias generator and low-voltage bandgap (Chapters 5–12 and 17).
 
-{% include reflist.html keys="steyaert1987,harrison2003,yazicioglu2007,razavi,artofaicd" %}
+{% include reflist.html keys="steyaert1987,harrison2003,yazicioglu2007,razavi,artofaicd,vittoz1977,banba1999" %}
 
 ## <span class="secnum">E.5</span>Data converters
 
-Nyquist and oversampled converters, the survey of published converters, and open-source SAR designs and ΔΣ tools (Chapters 13–22).
+Nyquist and oversampled converters, the survey of published converters, open-source SAR designs and ΔΣ tools, and one paper each on the VCO-based, noise-shaping SAR and zoom converters of Chapter 21 (Chapters 13–22).
 
-{% include reflist.html keys="pelgrom,schreier,murmannsurvey,jkusar,twepp2024sar,pydeltasigma" %}
+{% include reflist.html keys="pelgrom,schreier,murmannsurvey,jkusar,twepp2024sar,pydeltasigma,straayer2008,fredenburg2012,chae2013" %}
 
 ## <span class="secnum">E.6</span>Biosignal processing and systems
 
@@ -48,9 +48,9 @@ Digital processing of biosignals, spectral estimation, the QRS detector and the 
 
 ## <span class="secnum">E.7</span>Wearables, ear-EEG and closed loops
 
-Adaptive noise cancelling, EEG and optical sensing in and around the ear, and stimulation timed by the EEG itself (Chapters 31–33).
+Adaptive noise cancelling, EEG and optical sensing in and around the ear, stimulation timed by the EEG itself, and the charge limits of stimulation electrodes (Chapters 27 and 31–33).
 
-{% include reflist.html keys="widrow1975,haykin2014,looney2012,kidmose2013,debener2015,mikkelsen2015,kappel2019,allen2007,mendelson1992,budidha2014,picton2003,ngo2013,zrenner2018" %}
+{% include reflist.html keys="widrow1975,haykin2014,looney2012,kidmose2013,debener2015,mikkelsen2015,kappel2019,allen2007,mendelson1992,budidha2014,picton2003,ngo2013,zrenner2018,merrill2005,shannon1992,rose1990,cogan2016" %}
 
 ## <span class="secnum">E.8</span>Open data
 

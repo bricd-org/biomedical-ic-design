@@ -18,7 +18,8 @@ The capacitive DAC is the SAR's sampling capacitor, its subtractor and its refer
 - compute the switching energy of the conventional, monotonic, $$V_\mathrm{cm}$$-based and merged-capacitor schemes;
 - size the unit capacitor from matching and from $$kT/C$$;
 - choose between MOM and MIM capacitors in SG13G2 and lay them out in common centroid;
-- design reference buffering and decoupling.
+- design reference buffering and decoupling;
+- make a 1 V bandgap reference from a 1.2 V supply with SG13G2's HBTs.
 
 </div>
 
@@ -118,17 +119,63 @@ At the MSB decision the array draws up to about $$C_\mathrm{DAC}V_\mathrm{ref}/2
 
 The way out is to move the charge reservoir off chip. With a 1 µF capacitor on a reference pin, the MSB's 2 pC causes a droop of only 2 µV, far below an LSB, and the on-chip buffer has to supply only the *average* reference current: 0.84 pJ per conversion at 1 V and 16 kS/s is 13 nA. A bandgap and a slow, low-power buffer suffice. The price is one pin and one external capacitor, which a wearable system can afford. Where no pin is available, a reference whose droop is the same for every conversion, so that it calibrates out, or a duty-cycled buffer that runs only during conversions, are the alternatives.
 
+## <span class="secnum">17.6</span>Making the reference: a bandgap at 1.2 V
+
+The buffer needs a voltage to buffer, and it must not follow the battery, the temperature or the process. A **bandgap reference** adds two voltages that move in opposite directions. The base-emitter voltage of a bipolar transistor falls by about 1.5 mV per kelvin. The *difference* between two of them, one running at $$N$$ times the current density of the other, is $$\Delta V_{BE} = U_T\ln N$$ and rises with absolute temperature. The right weighting cancels the two slopes. SG13G2 is a BiCMOS process, so it offers a true bipolar transistor, the `npn13G2` HBT, instead of the parasitic one a plain CMOS process has to use.
+
+The textbook circuit stacks the two voltages and arrives near 1.2 V, which leaves no room under a 1.2 V supply. The **current-mode** version {% include cite.html keys="banba1999" %} adds two *currents* and turns the sum into any voltage you like ([Figure 17.3](#fig-17-3)). The amplifier holds nodes a and b at the same voltage, $$V_{BE1}$$. The current in $$R_1$$ is then $$\Delta V_{BE}/R_1$$, the current in each $$R_2$$ is $$V_{BE1}/R_2$$, and P3 mirrors their sum into $$R_3$$:
+
+<div class="tbox tbox-keyeq" markdown="1">
+<div class="tbox-title">Key equation · Current-mode bandgap</div>
+
+$$
+V_\mathrm{ref} = \frac{R_3}{R_2}\left(V_{BE1} + \frac{R_2}{R_1}\,U_T\ln N\right)
+$$
+
+</div>
+
+<figure id="fig-17-3">
+  <img src="{{ '/assets/figs/ch17_bandgap_sch.svg' | relative_url }}" style="width:720px" alt="Schematic of a current-mode bandgap: three PMOS current sources, an amplifier comparing nodes a and b, node a with one HBT and a resistor R2 to ground, node b with R1 in series with eight HBTs and a second R2, and the output current flowing into R3">
+  <figcaption><span class="capnum">Figure 17.3.</span> <strong>Adding currents instead of voltages fits a 1 V reference under a 1.2 V supply.</strong> The amplifier drives P1 and P2 until nodes a and b are equal. Each branch then carries a falling current through \(R_2\) and a rising one through its HBT. P3 copies the sum into \(R_3\). The start-up circuit is the one of <a href="{% link chapters/05_devices.md %}#fig-5-4">Figure 5.4</a>, sensing \(V_\mathrm{ref}\).</figcaption>
+</figure>
+
+Only resistor *ratios* appear, so the ±15 % process spread of the high-value `rhigh` resistor, and its temperature coefficient, cancel.
+
+<div class="tbox tbox-example" markdown="1">
+<div class="tbox-title">Worked Example 17.3 · A 1.1 µA bandgap in SG13G2</div>
+
+At about 130 nA the HBT's $$V_{BE}$$ is 610 mV at 27 °C and falls by 1.46 mV/K; with $$N = 8$$, $$\Delta V_{BE}$$ is 55 mV and rises by 0.19 mV/K. Cancelling the slopes takes $$R_2/R_1 \approx 7.5$$. The weighted sum is $$610 + 7.44 \times 55 = 1020$$ mV, and $$R_3/R_2 = 0.98$$ brings it to 1.0 V. With $$R_1 = 430$$ kΩ, $$R_2 = 3.2$$ MΩ and $$R_3 = 3.1$$ MΩ the circuit draws **1.1 µA** in all.
+
+Note the sum: 1.02 V, not the 1.2 V of the textbook. $$V_{BE}$$ extrapolates to 1.05 V at absolute zero, because the germanium in the HBT's base narrows its bandgap. A design copied from a silicon process with its old resistor ratio would drift.
+
+The simulation (`labs/spice/sg13_support.py`, [Figure 17.4](#fig-17-4)) gives **0.999 V**, moving by 0.8 mV from 0 to 45 °C and by 1.4 mV (16 ppm/K) up to 85 °C, and by no more than 1.3 mV between the slow and fast corners. Mismatch is the larger error: σ = **8.5 mV**, almost all from the amplifier's offset, which reaches the output multiplied by about $$R_3/R_1$$: 1 mV in, 8.5 mV out.
+
+</div>
+
+<figure id="fig-17-4">
+  <img src="{{ '/assets/figs/ch17_bandgap.svg' | relative_url }}" style="width:720px" alt="The falling base-emitter part and the rising delta base-emitter part of the bandgap voltage add up to a flat line at 1.0 V against temperature; histogram of the reference voltage over 100 mismatch samples, 980 to 1021 mV">
+  <figcaption><span class="capnum">Figure 17.4.</span> <strong>The temperature slopes cancel; the amplifier's offset does not.</strong> (a) The two parts of the reference voltage and their sum against temperature, typical corner. (b) The reference voltage of 100 mismatch samples at 27 °C. Simulated with <code>labs/spice/sg13_support.py</code>, drawn by <code>figsrc/support_figs.py</code>.</figcaption>
+</figure>
+
+Three details decide whether such a circuit works on silicon:
+
+- **Leakage in the start-up device.** The first version used a thin-oxide transistor to pull the PMOS gates low at power-up. Switched off, it still leaked a few nanoamperes at 85 °C, which the 50 nA output stage of the amplifier had to absorb as an extra offset: the reference bent upwards above 50 °C and drifted 14 mV by 85 °C. A thick-oxide transistor in the same place cut that tenfold. At nanoampere bias, every transistor that is "off" belongs in the error budget.
+- **Supply rejection.** At 50 Hz only 32 dB of a supply ripple is removed, so the bandgap belongs behind a regulator ([Chapter 27]({% link chapters/27_soc.md %})).
+- **Noise.** The microampere budget makes the amplifier noisy: 216 µVrms from 0.5 Hz to 1 kHz. Reference noise multiplies the signal, so it matters only near full scale, where it sits 73 dB down, about as much as a 12-bit converter's own quantisation noise. The reservoir capacitor removes it: 3.1 MΩ and 1 µF form a low-pass filter at 0.05 Hz.
+
+That last filter is also why the buffer is needed. Drawn straight from $$R_3$$, the array's 13 nA would lower the reference by 40 mV, and the capacitor would take 15 seconds to charge. The buffer drives the pin, charges it quickly at power-up, and can then be slow. Trim the reference once per chip, at one temperature, to remove the offset error; for heart rate, band powers or spike times the untrimmed 1 % is good enough.
+
 <div class="tbox tbox-insight" markdown="1">
 <div class="tbox-title">What this means for your design</div>
 
-Use a binary array of about 1 fF units, 4 pF per side, sized by noise and leakage, and let redundancy and calibration (Chapter 18) handle the mismatch, which at that size is 0.8 LSB at mid-scale. Switch it with the $$V_\mathrm{cm}$$-based or monotonic scheme: 0.8–1 pJ per conversion instead of 4.7. Lay it out in common centroid with dummies and a shielded top plate. Budget the reference: a fast on-chip buffer would cost fifteen times the converter's energy, so give the reference an off-chip 1 µF capacitor and let a 13 nA buffer supply the average current.
+Use a binary array of about 1 fF units, 4 pF per side, sized by noise and leakage, and let redundancy and calibration (Chapter 18) handle the mismatch, which at that size is 0.8 LSB at mid-scale. Switch it with the $$V_\mathrm{cm}$$-based or monotonic scheme: 0.8–1 pJ per conversion instead of 4.7. Lay it out in common centroid with dummies and a shielded top plate. Budget the reference: a fast on-chip buffer would cost fifteen times the converter's energy, so give the reference an off-chip 1 µF capacitor and let a 13 nA buffer supply the average current. Take its voltage from a current-mode bandgap, budget for its amplifier's offset, and check every off transistor for leakage.
 
 </div>
 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Open-BioAFE target</div>
 
-12-bit CDAC with the radix-1.8 weights of [Chapter 18]({% link chapters/18_sar.md %}), about 1 fF MOM units (the smallest MIM cell, 1.95 fF, would double the array to 8 pF per side), 4 pF per side, $$V_\mathrm{cm}$$-based switching (0.84 pJ per conversion), common-centroid layout with dummies, redundancy and foreground calibration in the SAR logic. Reference: bandgap and low-power buffer (average current about 13 nA) with an off-chip 1 µF decoupling capacitor on the reference pin.
+12-bit CDAC with the radix-1.8 weights of [Chapter 18]({% link chapters/18_sar.md %}), about 1 fF MOM units (the smallest MIM cell, 1.95 fF, would double the array to 8 pF per side), 4 pF per side, $$V_\mathrm{cm}$$-based switching (0.84 pJ per conversion), common-centroid layout with dummies, redundancy and foreground calibration in the SAR logic. Reference: 1.0 V current-mode bandgap (1.1 µA, 16 ppm/K, σ = 8.5 mV before trimming) and low-power buffer (average current about 13 nA) with an off-chip 1 µF decoupling capacitor on the reference pin.
 
 </div>
 
@@ -156,5 +203,6 @@ Add the merged-capacitor scheme to `energy()` in `figsrc/ch17_figs.py`, and add 
 - 12-bit matching in SG13G2 MIM needs 22 fF units and 91 pF per side; noise needs only 1.7–4 pF, so a small array with redundancy and calibration wins.
 - Common-centroid layout, dummies and a shielded top plate are part of the matching.
 - A fast on-chip reference buffer would cost about 300 pJ per conversion; an off-chip 1 µF capacitor keeps the droop at 2 µV and the buffer at 13 nA.
+- A current-mode bandgap with SG13G2 HBTs makes 1.0 V from 1.2 V at 1.1 µA with 16 ppm/K; the amplifier's offset, multiplied by about eight, is its main error.
 
 </div>

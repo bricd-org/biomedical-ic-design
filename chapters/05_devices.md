@@ -18,7 +18,8 @@ A biopotential amplifier lives on a few hundred nanoamperes per transistor, so i
 - explain why $$g_\mathrm{m}/I_\mathrm{D}$$ peaks at about $$1/(n U_T)$$ in weak inversion and what that means for noise per microampere;
 - relate flicker noise to gate area and pick input-pair dimensions for a sub-100 Hz band;
 - compare SG13G2 MOSFETs and SiGe HBTs as low-noise input devices (thermal noise, flicker noise, base current);
-- estimate offset and gain mismatch from Pelgrom coefficients.
+- estimate offset and gain mismatch from Pelgrom coefficients;
+- make a bias current that keeps $$g_\mathrm{m}$$ constant over temperature, and make sure it starts.
 
 </div>
 
@@ -172,17 +173,60 @@ The SG13G2 mismatch models (`sg13g2_moslv_mismatch.lib`) give every transistor i
 
 </div>
 
+## <span class="secnum">5.6</span>Making the bias current
+
+Every current in this chapter, from the 1 µA of an input device to the nanoamperes of a filter, has to come from somewhere. A battery-powered chip cannot take it from a precise off-chip resistor for each block, so it makes one small current and copies it with mirrors. The usual circuit is the **constant-$$g_\mathrm{m}$$ generator**, or beta multiplier ([Figure 5.4](#fig-5-4)) {% include cite.html keys="vittoz1977,razavi" %}.
+
+<figure id="fig-5-4">
+  <img src="{{ '/assets/figs/ch05_bias_sch.svg' | relative_url }}" style="width:720px" alt="Schematic of a constant-gm bias generator: NMOS M1 of unit width and M2 of eight times the width with a source resistor, a PMOS mirror M3 and M4, an output device M5, and a start-up circuit of three PMOS diodes and transistors S4 and S5">
+  <figcaption><span class="capnum">Figure 5.4.</span> <strong>A resistor and a ratio of eight set every bias current on the chip.</strong> The PMOS mirror forces equal currents through M1 and M2. M2 is eight times wider, so it needs less gate-source voltage, and the difference appears across \(R_\mathrm{s}\). The start-up circuit pulls node p low until node n has risen, then turns itself off.</figcaption>
+</figure>
+
+The PMOS mirror makes the currents of M1 and M2 equal. M2 is $$K$$ times wider, so in weak inversion it needs $$nU_T\ln K$$ less gate-source voltage than M1, and that difference is what drops across $$R_\mathrm{s}$$:
+
+<div class="tbox tbox-keyeq" markdown="1">
+<div class="tbox-title">Key equation · Constant-g<sub>m</sub> bias current (weak inversion)</div>
+
+$$
+I = \frac{nU_T\ln K}{R_\mathrm{s}}, \qquad g_\mathrm{m} = \frac{I}{nU_T} = \frac{\ln K}{R_\mathrm{s}}
+$$
+
+</div>
+
+The current rises in proportion to absolute temperature (PTAT). That is what a weak-inversion amplifier wants: its $$g_\mathrm{m} = I/(nU_T)$$ then depends only on a resistor and a ratio, so bandwidth and stability do not move with temperature. The slope factor $$n$$ and the mobility drop out as well.
+
+<div class="tbox tbox-example" markdown="1">
+<div class="tbox-title">Worked Example 5.5 · 100 nA in SG13G2</div>
+
+With $$K = 8$$ and $$n = 1.22$$ the voltage across $$R_\mathrm{s}$$ is $$1.22 \times 25.9\ \text{mV} \times 2.08 = 65.6$$ mV, so 100 nA needs about 660 kΩ. The simulated circuit (`labs/spice/sg13_support.py`) uses 1350 µm of 0.5 µm wide `rppd` poly resistor, 702 kΩ, and gives **99.7 nA** at 27 °C; the PMOS mirror's own error makes up the difference. The whole generator, with its start-up circuit and one output, draws 310 nA. [Figure 5.5](#fig-5-5) shows how well the current holds:
+
+- **temperature:** +0.32 % per kelvin from 0 to 45 °C, against 0.33 % for an ideal PTAT current;
+- **process:** 84 nA in the slow corner and 119 nA in the fast one, because the resistor itself varies by ±10 % and its error adds to the transistors';
+- **mismatch:** σ = 1.5 %, with M1 at 20 µm² and the mirror devices at 40 µm²;
+- **supply:** 21 % per volt, or 4 % over 1.1–1.3 V, from the output conductance of the single mirror devices.
+
+</div>
+
+<figure id="fig-5-5">
+  <img src="{{ '/assets/figs/ch05_bias.svg' | relative_url }}" style="width:720px" alt="Output current of the bias generator against temperature, following a line proportional to absolute temperature, and against supply voltage, flat above 0.8 V, in three process corners">
+  <figcaption><span class="capnum">Figure 5.5.</span> <strong>Temperature behaves as designed; the process corners need a trim.</strong> (a) Output current of the generator of Figure 5.4 against temperature at the typical, slow and fast corners (transistors and resistors together), with a line proportional to absolute temperature through the typical value at 27 °C. (b) The same current against the supply voltage: the circuit works from about 0.8 V. Simulated with <code>labs/spice/sg13_support.py</code>, drawn by <code>figsrc/support_figs.py</code>.</figcaption>
+</figure>
+
+The process error is the one to plan for. Transconductance, and with it noise and bandwidth, follows the bias current, so a ±20 % spread uses up margin in every block it feeds. A few binary-weighted segments of $$R_\mathrm{s}$$, set once per chip, bring it back to a few percent.
+
+**Start-up.** The circuit has a second stable state in which every current is zero: with no current there is no voltage across $$R_\mathrm{s}$$ and nothing to push it out. A start-up circuit has to remove that state and then get out of the way. In Figure 5.4 a chain of PMOS diodes turns S5 on while node n is still at ground; S5 pulls the PMOS gates low, current flows, node n rises and S4 turns S5 off again, leaving a few nanoamperes in the diodes. In this simulation the generator also starts without it, because leakage and the coupling of the supply ramp push it off zero. Do not rely on that: a slow supply ramp on a cold, slow-corner chip has neither. Simulate power-up as a transient, with the slowest and fastest ramps, at every corner. A d.c. analysis proves nothing here, since it may simply report the state you wanted.
+
 <div class="tbox tbox-insight" markdown="1">
 <div class="tbox-title">What this means for your design</div>
 
-Bias the input pair in weak inversion ($$g_\mathrm{m}/I_\mathrm{D} \approx 30$$ V⁻¹), where each microampere buys the least thermal noise; at 1 µA per device thermal noise uses only a sixth of the EEG budget. Use NMOS inputs in SG13G2, whose flicker noise is lower in the models. Flicker noise and offset then dominate, and neither is cheap to fix with area: an unchopped pair needs about 1800 µm² per device and still has 0.39 mV of offset (3σ). Chopping fixes both at once, so the input pair can stay small. Bias mirrors go the other way, into strong inversion, for matching.
+Bias the input pair in weak inversion ($$g_\mathrm{m}/I_\mathrm{D} \approx 30$$ V⁻¹), where each microampere buys the least thermal noise; at 1 µA per device thermal noise uses only a sixth of the EEG budget. Use NMOS inputs in SG13G2, whose flicker noise is lower in the models. Flicker noise and offset then dominate, and neither is cheap to fix with area: an unchopped pair needs about 1800 µm² per device and still has 0.39 mV of offset (3σ). Chopping fixes both at once, so the input pair can stay small. Bias mirrors go the other way, into strong inversion, for matching. Make the bias current itself PTAT, so that $$g_\mathrm{m}$$ stays constant, and plan a trim for the ±20 % process spread.
 
 </div>
 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Open-BioAFE target</div>
 
-Input pair: SG13G2 low-voltage NMOS in weak inversion, about 1 µA per device, $$g_\mathrm{m}/I_\mathrm{D} \approx 30$$ V⁻¹ (thermal noise 18.5 nV/√Hz per device). Size set by chopping ([Chapter 9]({% link chapters/09_chopper.md %})), not by flicker noise. HBTs for the reference and bias only.
+Input pair: SG13G2 low-voltage NMOS in weak inversion, about 1 µA per device, $$g_\mathrm{m}/I_\mathrm{D} \approx 30$$ V⁻¹ (thermal noise 18.5 nV/√Hz per device). Size set by chopping ([Chapter 9]({% link chapters/09_chopper.md %})), not by flicker noise. One 100 nA constant-$$g_\mathrm{m}$$ generator, trimmed once per chip, feeds every mirror. HBTs for the bandgap reference only ([Chapter 17]({% link chapters/17_cdac.md %})).
 
 </div>
 
@@ -210,5 +254,6 @@ Do not size a biomedical amplifier with square-law equations. At 100 nA per squa
 - Flicker noise dominates the EEG band: an unchopped NMOS pair needs about 1800 µm² per device for 1 µVrms; in these models the NMOS is quieter than the PMOS.
 - The SiGe HBT has more $$g_\mathrm{m}$$ and no voltage flicker noise, but its 1.5 nA base current adds noise, loads the electrode (18 MΩ) and makes offset; it suits wet electrodes, not dry ones.
 - Pelgrom coefficients for a pair: 5.5 mV·µm (NMOS), 3.1 mV·µm (PMOS), √2 times the PDK's per-device 3.9 and 2.2; MIM 1 %·µm per capacitor. Input offset needs chopping or a servo loop; mirrors belong in strong inversion.
+- A constant-$$g_\mathrm{m}$$ generator sets $$g_\mathrm{m} = \ln K/R_\mathrm{s}$$; the SG13G2 version makes 100 nA from 310 nA of supply current, is PTAT, spreads from 84 to 119 nA over process, and needs a start-up circuit.
 
 </div>

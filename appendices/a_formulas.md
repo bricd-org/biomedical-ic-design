@@ -100,6 +100,12 @@ $$
 \sigma(\Delta V_\mathrm{T}) = \frac{A_{V_T}}{\sqrt{WL}}, \qquad \sigma\!\left(\frac{\Delta\beta}{\beta}\right) = \frac{A_\beta}{\sqrt{WL}}
 $$
 
+**Constant-g<sub>m</sub> bias current (weak inversion)**
+
+$$
+I = \frac{nU_T\ln K}{R_\mathrm{s}}, \qquad g_\mathrm{m} = \frac{I}{nU_T} = \frac{\ln K}{R_\mathrm{s}}
+$$
+
 ### [6. Noise and the Noise–Power Trade-off]({% link chapters/06_noise.md %})
 
 **Noise bandwidth and 1/f integration**
@@ -255,12 +261,24 @@ $$
 \sigma_v = \sqrt2\,nU_T\sqrt{\frac{q}{Q_\mathrm{int}}} = \sqrt{\frac{kT}{C_\mathrm{L}}\cdot\frac{2n^2U_T}{\Delta V}}, \qquad Q_\mathrm{int} = C_\mathrm{L}\Delta V
 $$
 
+**Comparator noise at any inversion level**
+
+$$
+\sigma_v = \sqrt2\,nU_T\sqrt{\frac{q}{Q_\mathrm{int}}}\cdot\sqrt{\frac{2\gamma}{G}}, \qquad G = \frac{1}{\tfrac12 + \sqrt{\tfrac14 + IC}}
+$$
+
 ### [17. Capacitive DACs and References]({% link chapters/17_cdac.md %})
 
 **Unit capacitor from matching**
 
 $$
 \sigma_\mathrm{DNL,mid} \approx \sigma_u\sqrt{2^N}, \qquad \sigma_u = \frac{A_C}{\sqrt{A_\mathrm{unit}}} \quad\Rightarrow\quad A_\mathrm{unit} \ge \left(\frac{A_C\sqrt{2^N}}{\sigma_\mathrm{DNL,max}}\right)^2
+$$
+
+**Current-mode bandgap**
+
+$$
+V_\mathrm{ref} = \frac{R_3}{R_2}\left(V_{BE1} + \frac{R_2}{R_1}\,U_T\ln N\right)
 $$
 
 ### [18. The SAR ADC]({% link chapters/18_sar.md %})
@@ -416,6 +434,12 @@ $$
 $$R = \frac{N_\mathrm{pkt}\, 8 L}{T_\mathrm{CI}}, \qquad N_\mathrm{pkt} \le \frac{T_\mathrm{CI}}{t_\mathrm{data} + t_\mathrm{IFS} + t_\mathrm{ack} + t_\mathrm{IFS}}$$
 
 $$L$$ is the ATT payload (20 or 244 bytes), $$N_\mathrm{pkt}$$ the packets per event, $$t_\mathrm{IFS}$$ = 150 µs the gap between packets. In practice the phone also caps $$N_\mathrm{pkt}$$, often at four to seven, and sets a minimum interval, often 15 ms.
+
+**Electrode voltage and leftover charge of a stimulation pulse**
+
+$$
+V_\mathrm{pk} = I R_\mathrm{S} + \frac{I\,t_\mathrm{p}}{C_\mathrm{dl}}, \qquad \Delta V_\mathrm{res} = \varepsilon\,\frac{I\,t_\mathrm{p}}{C_\mathrm{dl}}, \qquad I_\mathrm{net} = \varepsilon\,I\,t_\mathrm{p}\,f
+$$
 
 ### [28. Bioimpedance Sensing and IQ Demodulation]({% link chapters/28_bioz.md %})
 

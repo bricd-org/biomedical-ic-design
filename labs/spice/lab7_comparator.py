@@ -10,8 +10,8 @@ mode 0.6 V, 10 MHz clock (reset while CLK is low; 50 MHz for the Monte Carlo ram
 
   1. delay from the clock edge to a full-swing decision, for inputs from 10 uV to 10 mV
   2. energy per decision from the supply charge, in both modes
-  3. input-referred noise from the integrated charge, sigma_v = sqrt(2) n U_T sqrt(q / Q_int)
-     (ngspice cannot simulate device noise in a transient; Chapter 16's key equation does it)
+  3. input-referred noise from the integrated charge, sigma_v = sqrt(2) n U_T sqrt(q / Q_int) sqrt(2 gamma / G)
+     (Chapter 16's key equation; sg13_compnoise.py measures it with a transient-noise simulation)
   4. offset by Monte Carlo with the PDK's mismatch models (mos_tt_mismatch, mm_ok=1): the input
      ramps slowly through zero and the SR latch records where the decision flips
 Needs Docker and hpretl/iic-osic-tools:2026.10. Outputs in labs/spice/char/out/ and labs/spice/out/.
@@ -33,6 +33,7 @@ TMC = 20e-9            # faster clock for the Monte Carlo ramps (fast mode decid
 Q_E, K_B, T = 1.602177e-19, 1.380649e-23, 300.0
 UT, N_SLOPE = K_B * T / Q_E, 1.22
 C_LN = 171e-15
+IC_PAIR = 21.2                  # inversion coefficient of the input pair, 66 uA per side (from sg13_compnoise.py)
 
 
 def core(mm):
@@ -169,8 +170,9 @@ def main():
         e = res[m][2][2] * VDD
         line = f"Energy per decision, {m}: {e*1e12:.2f} pJ"
         if cl > 0:
-            sig = np.sqrt(2) * N_SLOPE * UT * np.sqrt(Q_E / (cl * 0.5))
-            line += f"; noise from Q_int = {cl*1e15:.0f} fF x 0.5 V: sigma_v = {sig*1e6:.0f} µVrms (target 61)"
+            sig = np.sqrt(2) * N_SLOPE * UT * np.sqrt(Q_E / (cl * 0.5))        # weak inversion
+            strong = np.sqrt(2 * (0.5 + 2 / 3 * IC_PAIR) / (1 + IC_PAIR) * (0.5 + np.sqrt(0.25 + IC_PAIR)))
+            line += f"; noise from Q_int = {cl*1e15:.0f} fF x 0.5 V: sigma_v = {sig*strong*1e6:.0f} µVrms at IC = {IC_PAIR:.0f} ({sig*1e6:.0f} in weak inversion)"
         print(line)
 
     log = open(os.path.join(ch.OUT, "lab7_mc.log")).read()

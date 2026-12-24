@@ -16,7 +16,7 @@ A SAR converter makes one comparator decision per bit; its offset, noise and ene
 
 - compare static preamplifier-plus-latch, dynamic StrongARM and double-tail comparators;
 - predict offset from Pelgrom coefficients and calibrate it;
-- measure input-referred noise with transient-noise simulation;
+- measure input-referred noise with transient-noise simulation, and see what the tail transistor does to it;
 - control kickback and metastability;
 - estimate energy per decision.
 
@@ -78,11 +78,44 @@ The energy per decision is about $$2C_\mathrm{L}V_\mathrm{DD}^2 = 0.49$$ pJ, or 
 
 The example points to the standard trick. Only the last few decisions of a conversion need the full noise performance; the first bits decide between voltages hundreds of LSBs apart. A SAR that uses a fast, noisy comparator mode for the early bits and the low-noise mode only for the last two or three, or that repeats and averages only the final decision, saves most of the comparator's energy ([Chapter 18]({% link chapters/18_sar.md %})).
 
-Verify noise with a **transient-noise** simulation: apply a small DC input, run many comparisons with noise enabled, and fit the fraction of "1" decisions against the input to a Gaussian error function. Its standard deviation is the input-referred noise. An AC noise analysis cannot do this, because the comparator is a time-varying, regenerative circuit.
 
 <figure id="fig-16-2">
   <img src="{{ '/assets/figs/ch16_comparator.svg' | relative_url }}" style="width:720px" alt="Input-referred noise of an integrating comparator versus integrated charge, and comparator offset versus input-device area for SG13G2 NMOS and PMOS pairs">
   <figcaption><span class="capnum">Figure 16.2.</span> <strong>Noise is bought with charge; offset is bought with area.</strong> (a) Input-referred noise of an integrating comparator with a weak-inversion input pair (n = 1.22) against the charge each input device integrates per decision; 12 bits at LSB/4 needs about 86 fC, 10 bits about 5 fC. (b) Offset standard deviation of an SG13G2 input pair against device area, with one 12-bit LSB. In a SAR the offset is a static converter offset and can be calibrated. Computed in <code>figsrc/ch16_figs.py</code>.</figcaption>
+</figure>
+
+**When the pair leaves weak inversion.** The key equation above assumes weak inversion, and a comparator does not stay there by itself. Its tail is a switch, and a wide switch lets through all the current it can. Stronger inversion costs noise, because each unit of charge then carries less transconductance. With the inversion coefficient $$IC$$ of [Chapter 5]({% link chapters/05_devices.md %}) the noise becomes
+
+<div class="tbox tbox-keyeq" markdown="1">
+<div class="tbox-title">Key equation · Comparator noise at any inversion level</div>
+
+$$
+\sigma_v = \sqrt2\,nU_T\sqrt{\frac{q}{Q_\mathrm{int}}}\cdot\sqrt{\frac{2\gamma}{G}}, \qquad G = \frac{1}{\tfrac12 + \sqrt{\tfrac14 + IC}}
+$$
+
+</div>
+
+with $$\gamma$$ rising from 1/2 in weak to 2/3 in strong inversion. The last factor is 1 in weak inversion, 1.4 at $$IC = 1$$ and 2.6 at $$IC = 21$$. To win back a factor of 2.6 with charge takes seven times the capacitance and seven times the energy.
+
+Verify noise with a **transient-noise** simulation: apply a small DC input, run many comparisons with noise enabled, and fit the fraction of "1" decisions against the input to a Gaussian error function. Its standard deviation is the input-referred noise. An AC noise analysis cannot do this, because the comparator is a time-varying, regenerative circuit.
+
+<div class="tbox tbox-example" markdown="1">
+<div class="tbox-title">Worked Example 16.2 · Measuring the noise of a StrongARM</div>
+
+`labs/spice/sg13_compnoise.py` runs the StrongARM of [Lab 7]({% link labs/lab07_comparator.md %}) with 171 fF on each integration node and a noise current in each input device, at five input levels with 200 decisions each. It does so for two tail transistors ([Figure 16.3](#fig-16-3)):
+
+| Tail | Current per side | $$IC$$ | Time to fall 0.4 V | Key equation, 0.5 V | Simulated | Energy |
+|---|---|---|---|---|---|---|
+| 2/0.13 µm, a wide switch | 66 µA | 21 | 1.2 ns | 159 µVrms | **145 ± 8 µVrms** | 0.56 pJ |
+| 0.3/18 µm, limits the current | 0.8 µA | 0.26 | 97 ns | 70 µVrms | **69 ± 4 µVrms** | 0.59 pJ |
+
+The wide switch makes a comparator that decides in a nanosecond, which nobody asked for, and is more than twice as noisy as Worked Example 16.1 promised. The long, narrow tail halves the noise for the same energy. It takes 97 ns, out of the 4.8 µs a bit has. For the full 61 µVrms, raise the capacitance to about 220 fF.
+
+</div>
+
+<figure id="fig-16-3">
+  <img src="{{ '/assets/figs/ch16_noise.svg' | relative_url }}" style="width:720px" alt="Percentage of decisions for one against the input difference for two tail transistors, with fitted error functions of 145 and 69 microvolts; input-referred noise against the inversion coefficient, with both simulated points close to the key equation">
+  <figcaption><span class="capnum">Figure 16.3.</span> <strong>The same capacitance and energy give half the noise when the tail limits the current.</strong> (a) Share of "1" decisions against the input for the two tails of Worked Example 16.2, 200 decisions per point, with fitted error functions; the bars are one standard error. (b) The key equation for 171 fF and 0.5 V against the inversion coefficient of the input pair, with the two simulated values. Only the input pair is noisy in this simulation. From <code>labs/spice/sg13_compnoise.py</code>, drawn by <code>figsrc/ch16_noise_figs.py</code>.</figcaption>
 </figure>
 
 ## <span class="secnum">16.4</span>Kickback and metastability
@@ -98,28 +131,28 @@ The comparator's energy is almost all charge drawn from the supply: the integrat
 <div class="tbox tbox-insight" markdown="1">
 <div class="tbox-title">What this means for your design</div>
 
-Use a dynamic comparator, StrongARM or double-tail, with no static current. Size its input pair for kickback and common-mode range, not for offset, which in a SAR is a static converter offset and can be calibrated. Size its integration capacitance for noise: LSB/4 at 12 bits needs about 170 fF and about 0.5 pJ per decision. Then cut the average by using the low-noise mode only for the last bits. Verify with transient-noise and Monte Carlo simulation; the AC analysis cannot see either property.
+Use a dynamic comparator, StrongARM or double-tail, with no static current. Size its input pair for kickback and common-mode range, not for offset, which in a SAR is a static converter offset and can be calibrated. Size its integration capacitance for noise: LSB/4 at 12 bits needs about 170 fF and about 0.5 pJ per decision, and only if the tail holds the input pair in weak inversion. A tail that is just a wide switch more than doubles the noise. Then cut the average by using the low-noise mode only for the last bits. Verify with transient-noise and Monte Carlo simulation; the AC analysis cannot see either property.
 
 </div>
 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Open-BioAFE target</div>
 
-Comparator: double-tail dynamic latch, weak-inversion NMOS input pair, noise ≤ 61 µVrms (LSB/4) in the final-bit mode, offset calibrated at power-up to below 1 LSB, about 0.6 pJ per low-noise decision and about 0.1 pJ in the fast mode (0.57 and 0.08 pJ in the SG13G2 StrongARM of Lab 7). The fast mode's noise, about 0.4 mV, is more than the lowest decisions' redundancy can absorb, so the radix-1.8 SAR uses seven low-noise and seven fast decisions, about 4.6 pJ per conversion ([Chapter 18]({% link chapters/18_sar.md %}), Lab 8).
+Comparator: double-tail dynamic latch, NMOS input pair held in weak inversion by a current-limiting tail (about 1 µA per side), noise about 69 µVrms in the final-bit mode with 171 fF (220 fF for LSB/4 = 61 µVrms), offset calibrated at power-up to below 1 LSB, about 0.6 pJ per low-noise decision and about 0.1 pJ in the fast mode (0.57 and 0.08 pJ in the SG13G2 StrongARM of Lab 7). The fast mode's noise, about 0.5 mV with the same tail, is more than the lowest decisions' redundancy can absorb, so the radix-1.8 SAR uses seven low-noise and seven fast decisions, about 4.6 pJ per conversion ([Chapter 18]({% link chapters/18_sar.md %}), Lab 8).
 
 </div>
 
 <div class="tbox tbox-pitfall" markdown="1">
 <div class="tbox-title">Common pitfall</div>
 
-Measuring comparator noise with a single transient run. One run gives one decision per clock and needs thousands of decisions per input level to estimate a probability. Sweep five to ten input levels across ±3σ, run a few thousand clocks at each with transient noise on (in ngspice, explicit `trnoise` sources at the input devices), and fit the error function. Fewer points give a number, but not a trustworthy one.
+Measuring comparator noise with a single transient run. One run gives one decision per clock and needs thousands of decisions per input level to estimate a probability. Sweep five to ten input levels across ±2σ with transient noise on (in ngspice, explicit `trnoise` sources at the input devices), and fit the error function. A thousand decisions in all give σ to about 6 %; a hundred, to about 20 %. Splitting them over parallel runs is fine if the runs are independent, and that needs checking. ngspice's `setseed` does not reach the `trnoise` sources, and the first version of this chapter's simulation repeated nearly the same noise in all its runs. The fit looked just as good, and its error bars meant nothing. Correlate the runs with each other before you pool them.
 
 </div>
 
 <div class="tbox tbox-tryit" markdown="1">
 <div class="tbox-title">Labs for this chapter</div>
 
-[Lab 7]({% link labs/lab07_comparator.md %}) designs the StrongARM comparator in SG13G2, finds its offset with Monte Carlo, estimates its input-referred noise from the charge it integrates (ngspice adds no device noise to a transient), and measures its energy per decision. Compare your noise with [Figure 16.2](#fig-16-2)a at the charge your design integrates.
+[Lab 7]({% link labs/lab07_comparator.md %}) designs the StrongARM comparator in SG13G2, finds its offset with Monte Carlo, measures its energy per decision, and measures its input-referred noise with added noise sources (ngspice adds no device noise to a transient by itself). Compare your noise with [Figure 16.2](#fig-16-2)a at the charge your design integrates.
 
 </div>
 
@@ -131,6 +164,7 @@ Measuring comparator noise with a single transient run. One run gives one decisi
 - Dynamic comparators (StrongARM, double-tail) draw only the charge of each decision; they suit a microwatt SAR.
 - Comparator offset is a static converter offset in a SAR (2.8 mV for a 4 µm² NMOS pair) and can be calibrated.
 - Integrating-comparator noise is $$\sqrt2\,nU_T\sqrt{q/Q_\mathrm{int}}$$: LSB/4 at 12 bits needs about 86 fC per device and about 0.5 pJ per decision.
+- That holds in weak inversion only. A wide tail switch pushes the pair to $$IC = 21$$ and the simulated noise to 145 µVrms; a current-limiting tail gives 69 µVrms for the same energy.
 - Kickback onto the floating CDAC must be made common mode or isolated; metastability is negligible at biosignal rates but needs a timeout in asynchronous SARs.
 - Energy per decision grows four times per bit; use the low-noise mode only for the last bits.
 
